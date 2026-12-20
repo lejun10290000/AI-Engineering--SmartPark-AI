@@ -1,21 +1,21 @@
 candidate,item_id,status,tp,fp,fn,precision,recall,f1,latency_ms,device,model_revision,notes
-hog_svm,E01,OK,4,3,3,0.5714,0.5714,0.5714,87.646,CPU,local baseline v1,predictions=7; ground_truth=7
-hog_svm,E02,OK,2,3,3,0.4,0.4,0.4,134.747,CPU,local baseline v1,predictions=5; ground_truth=5
-hog_svm,E03,OK,3,3,3,0.5,0.5,0.5,111.508,CPU,local baseline v1,predictions=6; ground_truth=6
-hog_svm,E04,OK,2,4,4,0.3333,0.3333,0.3333,114.026,CPU,local baseline v1,predictions=6; ground_truth=6
-hog_svm,E05,OK,4,2,2,0.6667,0.6667,0.6667,168.829,CPU,local baseline v1,predictions=6; ground_truth=6
-hog_svm,E06,OK,3,3,3,0.5,0.5,0.5,108.302,CPU,local baseline v1,predictions=6; ground_truth=6
-hog_svm,E07,OK,3,4,4,0.4286,0.4286,0.4286,111.574,CPU,local baseline v1,predictions=7; ground_truth=7
-hog_svm,E08,OK,4,4,4,0.5,0.5,0.5,109.89,CPU,local baseline v1,predictions=8; ground_truth=8
-hog_svm,E09,OK,0,0,0,,,,0.738,CPU,local baseline v1,predictions=0; ground_truth=0
-hog_svm,E10,OK,0,0,0,,,,0.905,CPU,local baseline v1,predictions=0; ground_truth=0
-empty_template_difference,E01,OK,2,3,5,0.4,0.2857,0.3333,132.617,CPU,local baseline v1,predictions=5; ground_truth=7
-empty_template_difference,E02,OK,2,1,3,0.6667,0.4,0.5,20.735,CPU,local baseline v1,predictions=3; ground_truth=5
-empty_template_difference,E03,OK,2,4,4,0.3333,0.3333,0.3333,22.377,CPU,local baseline v1,predictions=6; ground_truth=6
-empty_template_difference,E04,OK,2,2,4,0.5,0.3333,0.4,20.227,CPU,local baseline v1,predictions=4; ground_truth=6
-empty_template_difference,E05,OK,4,3,2,0.5714,0.6667,0.6154,20.756,CPU,local baseline v1,predictions=7; ground_truth=6
-empty_template_difference,E06,OK,3,1,3,0.75,0.5,0.6,21.025,CPU,local baseline v1,predictions=4; ground_truth=6
-empty_template_difference,E07,OK,0,5,7,0.0,0.0,,22.693,CPU,local baseline v1,predictions=5; ground_truth=7
-empty_template_difference,E08,OK,0,10,8,0.0,0.0,,22.319,CPU,local baseline v1,predictions=10; ground_truth=8
-empty_template_difference,E09,OK,0,2,0,0.0,,,3.443,CPU,local baseline v1,predictions=2; ground_truth=0
-empty_template_difference,E10,OK,0,1,0,0.0,,,3.364,CPU,local baseline v1,predictions=1; ground_truth=0
+hog_svm,E01,OK,4,3,3,0.5714,0.5714,0.5714,89.948,CPU,HOG-SVM v1,predictions=7; ground_truth=7
+hog_svm,E02,OK,2,3,3,0.4,0.4,0.4,87.867,CPU,HOG-SVM v1,predictions=5; ground_truth=5
+hog_svm,E03,OK,3,3,3,0.5,0.5,0.5,87.204,CPU,HOG-SVM v1,predictions=6; ground_truth=6
+hog_svm,E04,OK,2,4,4,0.3333,0.3333,0.3333,85.772,CPU,HOG-SVM v1,predictions=6; ground_truth=6
+hog_svm,E05,OK,4,2,2,0.6667,0.6667,0.6667,86.701,CPU,HOG-SVM v1,predictions=6; ground_truth=6
+hog_svm,E06,OK,3,3,3,0.5,0.5,0.5,89.029,CPU,HOG-SVM v1,predictions=6; ground_truth=6
+hog_svm,E07,OK,3,4,4,0.4286,0.4286,0.4286,83.366,CPU,HOG-SVM v1,predictions=7; ground_truth=7
+hog_svm,E08,OK,4,4,4,0.5,0.5,0.5,88.817,CPU,HOG-SVM v1,predictions=8; ground_truth=8
+hog_svm,E09,OK,0,0,0,,,,0.847,CPU,HOG-SVM v1,predictions=0; ground_truth=0
+hog_svm,E10,OK,0,0,0,,,,1.255,CPU,HOG-SVM v1,predictions=0; ground_truth=0
+hog_random_forest,E01,OK,1,0,6,1.0,0.1429,0.25,682.304,CPU,HOG-RandomForest v1,predictions=1; ground_truth=7
+hog_random_forest,E02,OK,5,0,0,1.0,1.0,1.0,667.899,CPU,HOG-RandomForest v1,predictions=5; ground_truth=5
+hog_random_forest,E03,OK,0,0,6,,0.0,,644.109,CPU,HOG-RandomForest v1,predictions=0; ground_truth=6
+hog_random_forest,E04,OK,5,0,1,1.0,0.8333,0.9091,738.522,CPU,HOG-RandomForest v1,predictions=5; ground_truth=6
+hog_random_forest,E05,OK,0,0,6,,0.0,,665.918,CPU,HOG-RandomForest v1,predictions=0; ground_truth=6
+hog_random_forest,E06,OK,6,0,0,1.0,1.0,1.0,675.965,CPU,HOG-RandomForest v1,predictions=6; ground_truth=6
+hog_random_forest,E07,OK,2,0,5,1.0,0.2857,0.4444,778.53,CPU,HOG-RandomForest v1,predictions=2; ground_truth=7
+hog_random_forest,E08,OK,2,0,6,1.0,0.25,0.4,735.783,CPU,HOG-RandomForest v1,predictions=2; ground_truth=8
+hog_random_forest,E09,OK,0,0,0,,,,17.719,CPU,HOG-RandomForest v1,predictions=0; ground_truth=0
+hog_random_forest,E10,OK,0,0,0,,,,31.04,CPU,HOG-RandomForest v1,predictions=0; ground_truth=0
