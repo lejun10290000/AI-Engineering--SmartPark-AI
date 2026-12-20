@@ -1,16 +1,8 @@
-# Week 5 - Reproducible Model Selection Runs
+# Week 5 — Reproduction guide
 
-## Current controlled comparison
-The ten-item specification is in `evaluation/week5_private_eval.json`. The private image archive is not committed. The compact `evaluation/week5_source_lineage.json` traces the selected source images and training images to the audited Topic 3 manifest and stores their SHA-256 hashes. The runner verifies the private manifest fingerprint and relevant image hashes before training or scoring.
+## Tested local candidates
 
-Two trained local classifiers use the same HOG features and same 2,002 training windows:
-- HOG + Linear SVM: 201 positive car windows, 1,801 negative windows.
-- HOG + Random Forest: same features and windows; 60 trees, depth 12, minimum leaf 2, max_features 0.08, fixed seed 3563.
-
-The ground-truth boxes are model-assisted and visually reviewed pilot annotations. The ten crops come from five frames across D01/D05; this is a small selection comparison, not an independent benchmark.
-
-## Reproduce Candidate A and B
-Run from the repository root. Keep the private ZIP in approved local storage:
+Run from the repository root with the private ZIP in approved storage:
 
 ```bash
 pip install opencv-python-headless scikit-learn numpy
@@ -20,16 +12,13 @@ python scripts/week5_model_selection.py \
   --lineage-json evaluation/week5_source_lineage.json
 ```
 
-The script writes:
-- `evaluation/week5_evaluation_results.csv` (per-item TP/FP/FN and latency);
-- `evaluation/week5_evaluation_summary.json` (aggregate metrics and runtime details).
+The runner verifies the private manifest fingerprint and SHA-256 hashes for 17 D03/D04 training images and five D01/D05 evaluation source images. HOG-SVM and HOG-Random Forest share the same 2,002 HOG training windows (201 positive, 1,801 negative). The RF probability threshold is fixed at 0.65; do not tune it using the ten evaluation crops.
 
-The fixed HOG-RF probability threshold is 0.65; it was not swept or optimised on the ten evaluation items.
+The test labels are model-assisted and visually reviewed. Results are a small model-selection screen, not independent accuracy evidence.
 
-## Candidate C - optional pretrained RT-DETR R50vd
-Official model card: https://huggingface.co/PekingU/rtdetr_r50vd (Apache-2.0).
+## Optional pretrained candidate
 
-The first run requires internet access to install Transformers and download the checkpoint:
+RT-DETR model card: https://huggingface.co/PekingU/rtdetr_r50vd (Apache-2.0). In an internet-enabled approved runtime, install and run:
 
 ```bash
 pip install transformers accelerate torch pillow
@@ -39,7 +28,8 @@ python scripts/week5_run_rtdetr.py \
   --lineage-json evaluation/week5_source_lineage.json
 ```
 
-RT-DETR is Not Tested in the recorded run because the package index could not be resolved (DNS failure). See `docs/week5_access_attempt.md`; do not mark it tested until actual inference output exists.
+It remains Not Tested in the recorded run due to DNS failure reaching pypi.org. See `docs/week5_access_attempt.md`.
 
-## Interpretation boundary
-Object-detection F1 is not parking-bay occupancy macro-F1. This mini evaluation does not establish NFR1 p95 latency over at least 100 full frames, NFR2 bay-state macro-F1, RAI1 false-vacant safety, NFR3 tracking association, RAI2 safe guidance, NFR4 repeated-run reliability or RAI3 privacy retention. System-level acceptance remains HOLD.
+## Interpretation
+
+Detection F1 is not bay occupancy macro-F1. Full-system latency, occupancy, false-vacant, tracking, guidance, reliability and privacy-retention tests remain outstanding.
