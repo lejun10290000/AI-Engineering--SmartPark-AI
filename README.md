@@ -114,14 +114,14 @@ The FYP image hand-off is ready for offline SmartPark prototype development and 
 
 ## Week 5 — Model Selection (Topic 5)
 
-**Status: Draft / evaluation pending.** The Week 5 decision record reuses the Topic 2 requirements and architecture, Topic 3 image lineage/manifests, and Topic 4 GO gate for offline development and replay. It does not claim model scores or latency before the controlled local runs are completed.
+**Decision status: HOLD for final model acceptance; HOG-SVM retained as the provisional development baseline.** The ten-item detector subtask was run locally using the private FYP archive. HOG + Linear SVM scored precision/recall/F1 = **0.490/0.490/0.490** (median **91.40 ms per crop**); the empty-template difference baseline scored **0.319/0.294/0.306** (median **21.29 ms per crop**). These are agreement scores against model-assisted, visually reviewed pilot annotations, not an independent benchmark or the Topic 2 parking-bay occupancy macro-F1.
 
 - [Model Selection Decision Record](docs/week5_model_selection_decision_record.md)
 - [10-item private evaluation specification](evaluation/week5_private_eval.json)
-- [Execution results template](evaluation/week5_evaluation_results.csv)
-- [Reproducible runner instructions](notebooks/week5_model_selection.md)
-- [Local detector evaluation runner](scripts/week5_model_selection.py)
+- [Per-item execution results](evaluation/week5_evaluation_results.csv) and [aggregate summary](evaluation/week5_evaluation_summary.json)
+- [Local HOG-SVM and empty-template runner](scripts/week5_model_selection.py)
+- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — candidate C is documented but Not Tested in the current runtime because initial package/model download was blocked by DNS/network access
+- [Reproduction notebook](notebooks/week5_model_selection.ipynb)
+- [Reproduction guide](notebooks/week5_model_selection.md)
 
-The approved Week 4 data contains 85 detector-pilot images with model-assisted, visually reviewed boxes and 200 replay frames with prototype telemetry. These are development/replay evidence, not independent ground truth. Manually annotate a session-separated held-out set before scoring the model candidates. Keep private image bytes and source mappings in approved storage; do not add them to the public repository.
-
-The model-selection status remains **PROVISIONAL** until at least two eligible candidates are run on the same 10 permitted items and the actual results are documented. The 10-item screen does not establish the separate Topic 2 100-frame latency, occupancy macro-F1, tracking, privacy or full-system acceptance tests.
+The private input ZIP and source images are not committed. The ten items reference crops from five underlying board frames across D01 and D05. Their labels retain model-assisted/visually reviewed provenance. Separate occupancy, tracking, reliability and privacy evaluations are still required before system acceptance.
