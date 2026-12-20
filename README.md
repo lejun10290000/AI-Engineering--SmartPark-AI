@@ -2,7 +2,7 @@
 
 > SmartPark AI is a computer-vision project for parking-bay occupancy detection, vehicle tracking and basic parking guidance in a miniature parking layout.
 
-This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 4.
+This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 5, including the Topic 5 model-selection decision record and evaluation evidence.
 
 ## Problem Statement
 
