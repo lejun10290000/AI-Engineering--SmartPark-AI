@@ -99,18 +99,24 @@ RF has higher F1 and no false-positive boxes in this sample, but misses 30 of 51
 
 **Acceptance boundary:** These are object-detection scores against reviewed pilot boxes, not parking-bay occupancy macro-F1. NFR1 p95 over ≥100 full frames, NFR2 bay-state accuracy, RAI1 zero false-vacant checks, NFR3 tracking association, RAI2 safe-guidance checks, NFR4 20-run reliability and RAI3 privacy-retention review remain outstanding.
 
-## 7. Selection and adaptation
+## 7. Selected model and trade-offs
 
-**Provisional choice: Candidate A — HOG + Linear SVM.** RF has higher F1 (0.583 vs 0.490) and precision (1.000 vs 0.490), but is much slower and has lower recall (0.412 vs 0.490). SVM is preferred for the next offline development step because its higher recall and roughly 7.7× lower median latency are more useful for a fast proposal stage. This is not approval to issue parking guidance. RF remains a precision-oriented comparator.
+**Provisional preference: Candidate A — HOG + Linear SVM.** RF has higher F1 (0.583 vs 0.490) and precision (1.000 vs 0.490), but is much slower and has lower recall (0.412 vs 0.490). SVM is preferred for the next offline development step because its higher recall and roughly 7.7× lower median latency are more useful for a fast proposal stage. This is not approval to issue parking guidance. RF remains a precision-oriented comparator.
 
 **Final model/system acceptance: HOLD.** Neither detector has sufficient evidence to approve vacancy decisions. Labels are not independent and the test does not measure occupancy macro-F1 or zero false-vacant behaviour. RT-DETR remains untested. Preserve unknown/uncertain bays and block guidance unless occupancy and track identity are confirmed by the wider system.
 
+## 8. Adaptation / intervention decision
+
 Keep SVM as the development baseline and RF as the precision-oriented alternative. Run RT-DETR on the same ten items in an internet-enabled approved runtime. Obtain more independently labelled sessions with varied camera positions, lighting and occlusion, split by recording session. Diagnose errors on a separate validation set before changing thresholds; do not tune on the ten test items. Defer fine-tuning until a persistent gap and adequate governed data are evidenced. RAG/LLM fine-tuning is not applicable to this vision task.
 
-**Revisit triggers:** RT-DETR or another candidate is tested; independent session-separated labels become available; occupancy macro-F1 <0.90 or any false-vacant event occurs; full-system p95 >2.0 seconds over 100 frames; tracking <90% or guidance uses an unconfirmed track; or the Topic 4 gate, privacy scope, data permissions or model licence changes.
+## 9. Revisit / swap triggers
 
-**MSDR v1.2 | 20 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, official documentation and the RT-DETR access log.
+Revisit the decision when RT-DETR or another candidate is tested; independent session-separated labels become available; occupancy macro-F1 falls below 0.90 or any false-vacant event occurs; full-system p95 exceeds 2.0 seconds over 100 frames; tracking falls below 90% or guidance uses an unconfirmed track; or the Topic 4 gate, permissions, privacy scope or licence changes.
 
-Supporting files: `evaluation/week5_private_eval.json`, `evaluation/week5_source_lineage.json`, `evaluation/week5_evaluation_results.csv`, `evaluation/week5_evaluation_summary.json`, `scripts/week5_model_selection.py`, `scripts/week5_run_rtdetr.py`, `notebooks/week5_model_selection.ipynb`, `notebooks/week5_model_selection.md` and `docs/week5_access_attempt.md`.
+## 10. Decision version and evidence register
+
+**MSDR v1.2 | 20 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, the ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, notebook, official documentation and RT-DETR access log.
+
+Supporting files: `evaluation/week5_private_eval.json`, `evaluation/week5_source_lineage.json`, `evaluation/week5_evaluation_results.csv`, `evaluation/week5_evaluation_summary.json`, `scripts/week5_model_selection.py`, `scripts/week5_run_rtdetr.py`, `notebooks/week5_model_selection.ipynb`, `notebooks/week5_model_selection.md`, `docs/week5_access_attempt.md` and `docs/week5_supporting_evidence.md`.
 
 **Limitations:** Ten crops represent five frames from two source aliases. Pilot labels are model-assisted and visually reviewed, not independent manual ground truth. Timing was measured on a shared CPU rather than the target laptop. No claim is made about real-car-park generalisation, final occupancy accuracy, tracking quality, production readiness or full-system acceptance.
