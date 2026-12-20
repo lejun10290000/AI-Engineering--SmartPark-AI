@@ -73,7 +73,7 @@ A second, non-learning candidate uses empty-board reference difference and conto
 |---|---|---|---|
 | Data privacy / provider handling | Local CPU training and inference; private images stay local. | Local image comparison; private images stay local. | Intended local inference; no hosted API needed. Not executed here. |
 | Lineage / transparency / licence | Training inputs trace to D03/D04 and their model-assisted annotations. OpenCV Apache-2.0; scikit-learn BSD-3-Clause. | Reference image traces to D02. OpenCV Apache-2.0. | Public model card and Apache-2.0 identified; exact downloaded revision not captured because weights were not obtained. |
-| Performance evidence | Measured: precision 0.490, recall 0.490, F1 0.490; median 91.40 ms/crop. | Measured: precision 0.319, recall 0.294, F1 0.306; median 21.29 ms/crop. | No SmartPark private-set result; public COCO benchmarks are not comparable. |
+| Performance evidence | Measured: precision 0.490, recall 0.490, F1 0.490; median 110.70 ms/crop. | Measured: precision 0.319, recall 0.294, F1 0.306; median 20.89 ms/crop. | No SmartPark private-set result; public COCO benchmarks are not comparable. |
 | Functionality required by architecture | Produces vehicle boxes; parking logic and tracking remain separate. | Produces foreground contour boxes for a fixed view; no persistent tracking. | General detection boxes; tracking and parking logic remain separate. |
 | Control / deployment flexibility | Fully local and configurable, but limited by window size, training examples and thresholds. | Fully local and fast, but depends on a stable empty-scene reference. | Local CPU/GPU route; higher dependency and checkpoint footprint. |
 | Cost / TCO evidence | No hosted-call cost; full setup, annotation and maintenance costs N.V. | No hosted-call cost; reference capture/maintenance cost N.V. | No hosted-call cost for local inference; download/runtime cost not measured. |
@@ -151,7 +151,7 @@ Predicted car boxes are matched one-to-one to reference boxes at **IoU >= 0.50**
 | Precision | **0.490** | 0.319 |
 | Recall | **0.490** | 0.294 |
 | F1 | **0.490** | 0.306 |
-| Median detector latency per crop | 91.40 ms | **21.29 ms** |
+| Median detector latency per crop | 110.70 ms | **20.89 ms** |
 | Device | CPU | CPU |
 | Cost / TCO | No hosted-call cost; full TCO N.V. | No hosted-call cost; full TCO N.V. |
 
@@ -175,7 +175,7 @@ The measured median crop times are not NFR1 results. NFR1 requires p95 frame-to-
 
 **Final model acceptance: HOLD.** An F1 of 0.490 against model-assisted pilot annotations is not enough to approve a detector for parking occupancy and guidance. Candidate C (RT-DETR) also remains untested. Independent labels and all relevant occupancy, tracking, safety, latency, reliability and privacy tests remain outstanding.
 
-The accepted trade-off is that HOG-SVM takes longer per crop than empty-reference differencing (91.40 ms versus 21.29 ms median) but gives higher detection quality on this small sample. This is preferred for further investigation, not production acceptance.
+The accepted trade-off is that HOG-SVM takes longer per crop than empty-reference differencing (110.70 ms versus 20.89 ms median) but gives higher detection quality on this small sample. This is preferred for further investigation, not production acceptance.
 
 ## 8. Adaptation / intervention decision
 
