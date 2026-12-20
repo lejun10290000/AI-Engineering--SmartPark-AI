@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import sys
@@ -92,6 +93,8 @@ class Detector:
         self.confidence = confidence
         self.model: Any = None
         self.class_names: Any = None
+        self.checkpoint_revision = "N.V."
+        self.checkpoint_sha256 = "N.V."
 
     def load(self) -> None:
         if self.candidate in ("yolo26n", "yolo11n"):
@@ -102,6 +105,14 @@ class Detector:
             checkpoint = "yolo26n.pt" if self.candidate == "yolo26n" else "yolo11n.pt"
             self.model = YOLO(checkpoint)
             self.class_names = self.model.names
+            weight_path = Path(str(getattr(self.model, "ckpt_path", "")))
+            if weight_path.is_file():
+                digest = hashlib.sha256()
+                with weight_path.open("rb") as weight_file:
+                    for chunk in iter(lambda: weight_file.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                self.checkpoint_sha256 = digest.hexdigest()
+            self.checkpoint_revision = checkpoint
         elif self.candidate == "rtdetr_r50vd":
             try:
                 import torch
@@ -116,6 +127,7 @@ class Detector:
                 model="PekingU/rtdetr_r50vd",
                 device=dev,
             )
+            self.checkpoint_revision = str(getattr(self.model.model.config, "_commit_hash", "N.V."))
         else:
             raise ValueError(f"Unsupported candidate: {self.candidate}")
 
@@ -229,7 +241,7 @@ def main() -> int:
                 "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn),
                 "f1": ratio(2 * tp, 2 * tp + fp + fn),
                 "latency_ms": round(latency_ms, 3), "device": args.device,
-                "checkpoint_revision": "record exact downloaded revision/hash separately",
+                "checkpoint_revision": f"{detector.checkpoint_revision}; sha256={detector.checkpoint_sha256}",
                 "notes": f"predictions={len(predictions)}; ground_truth={len(truth)}",
             })
             print(f"{item_id}: TP={tp} FP={fp} FN={fn} latency={latency_ms:.1f} ms")
@@ -264,6 +276,8 @@ def main() -> int:
     f1 = ratio(2 * totals["tp"], 2 * totals["tp"] + totals["fp"] + totals["fn"])
     summary = {
         "candidate": args.candidate,
+        "checkpoint_revision": detector.checkpoint_revision,
+        "checkpoint_sha256": detector.checkpoint_sha256,
         "planned": len(items), "attempted": attempted, "completed": completed,
         "errors": errors, "tp": totals["tp"], "fp": totals["fp"], "fn": totals["fn"],
         "precision": p, "recall": r, "f1": f1,
