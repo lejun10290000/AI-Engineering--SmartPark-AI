@@ -28,11 +28,20 @@ The decision traces to Topic 2 requirements: **FR1–FR5** cover occupancy, trac
 
 ### Candidate inventory
 
-| Candidate | Exact model identity / version and developer | Task and input/output contract | Access path, licence and execution status |
-|---|---|---|---|
-| A | **HOG + Linear SVM v1** — custom SmartPark AI project implementation; trained at run time with scikit-learn `LinearSVC`. No separately versioned or persisted model checkpoint. | Vehicle-detection component for FR2. Input: image crop (BGR). Pre-processing: greyscale conversion, histogram equalisation and HOG features. Output: proposed car bounding boxes `[x1, y1, x2, y2]`; no occupancy or track identity output. | Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain their notices. **Tested 10/10.** |
-| B | **HOG + Random Forest v1** — custom SmartPark AI project implementation; trained at run time with scikit-learn `RandomForestClassifier`. No separately versioned or persisted model checkpoint. | Same vehicle-detection task and image-crop input as A. Uses the shared HOG training features and multi-scale sliding windows. Output: proposed car bounding boxes `[x1, y1, x2, y2]`; no occupancy or track identity output. | Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain their notices. **Tested 10/10.** |
-| C | **`PekingU/rtdetr_r50vd`** — RT-DETR ResNet-50 object detector; model-card developers: **Yian Zhao and Sangbum Choi**. Model ID is exact; checkpoint revision is **N.V.** because weights were not downloaded. | General object detection. Input: RGB image/crop. Output: predicted object labels, confidence scores and bounding boxes; the SmartPark runner would retain the `car` label for comparison. | Intended local inference through Hugging Face Transformers using `scripts/week5_run_rtdetr.py`; Apache-2.0 model-card licence. **Not Tested:** package-index DNS failure prevented installation and checkpoint download. |
+### Candidate A — HOG + Linear SVM v1
+- **Developer / identity:** Custom SmartPark AI project implementation, trained at run time with scikit-learn `LinearSVC`; no separately versioned or persisted model checkpoint.
+- **Task and input/output:** Vehicle-detection component supporting FR2. Input is a BGR image crop, converted to greyscale and histogram-equalised before HOG feature extraction. Output is proposed car bounding boxes `[x1, y1, x2, y2]`; it does not output occupancy states or track identities.
+- **Access / licence / status:** Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain notices. **Tested 10/10.**
+
+### Candidate B — HOG + Random Forest v1
+- **Developer / identity:** Custom SmartPark AI project implementation, trained at run time with scikit-learn `RandomForestClassifier`; no separately versioned or persisted model checkpoint.
+- **Task and input/output:** Same FR2 vehicle-detection subtask and image-crop input as Candidate A. Uses shared HOG training features and multi-scale sliding windows. Output is proposed car bounding boxes `[x1, y1, x2, y2]`; it does not output occupancy states or track identities.
+- **Access / licence / status:** Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain notices. **Tested 10/10.**
+
+### Candidate C — `PekingU/rtdetr_r50vd`
+- **Developer / identity:** RT-DETR ResNet-50 object detector. The model card identifies **Yian Zhao and Sangbum Choi** as developers. The model ID is exact; checkpoint revision is **N.V.** because weights were not downloaded.
+- **Task and input/output:** General object detection. Input is an RGB image/crop. Output includes predicted object labels, confidence scores and bounding boxes; the SmartPark runner would retain the `car` label for comparison.
+- **Access / licence / status:** Intended local inference through Hugging Face Transformers using `scripts/week5_run_rtdetr.py`; Apache-2.0 model-card licence. **Not Tested:** package-index DNS failure prevented installation and checkpoint download.
 
 - **Privacy/provider handling:** A and B run locally; private footage stays in approved storage. C is intended for local inference but was not executed.
 - **Lineage/transparency/licence:** A and B trace to D03/D04 and use OpenCV Apache-2.0 plus scikit-learn BSD 3-Clause. C has a public Apache-2.0 model card; no downloaded revision is available.
