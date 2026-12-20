@@ -1,6 +1,6 @@
 # SmartPark AI — Model Selection Decision Record
 
-**Version:** 1.2 | **Date:** 20 December 2026 | **Owner:** Chua Le Jun  
+**Version:** 1.2 | **Date:** 21 December 2026 | **Owner:** Chua Le Jun  
 **Decision:** **PROVISIONAL — HOG + Linear SVM is the preferred development baseline. Final model/system acceptance remains HOLD.**
 
 ## 1. Decision context and Topic 2–4 traceability
@@ -115,7 +115,7 @@ Revisit the decision when RT-DETR or another candidate is tested; independent se
 
 ## 10. Decision version and evidence register
 
-**MSDR v1.2 | 20 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, the ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, notebook, official documentation and RT-DETR access log.
+**MSDR v1.2 | 21 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, the ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, notebook, official documentation and RT-DETR access log.
 
 Supporting files: `evaluation/week5_private_eval.json`, `evaluation/week5_source_lineage.json`, `evaluation/week5_evaluation_results.csv`, `evaluation/week5_evaluation_summary.json`, `scripts/week5_model_selection.py`, `scripts/week5_run_rtdetr.py`, `notebooks/week5_model_selection.ipynb`, `notebooks/week5_model_selection.md`, `docs/week5_access_attempt.md` and `docs/week5_supporting_evidence.md`.
 
