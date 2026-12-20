@@ -1,7 +1,7 @@
 [
   {
     "id": "E01",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "ordinary_vehicle_scene",
     "category": "ordinary_vehicle_scene",
     "difficulty_or_risk": "ordinary",
@@ -29,7 +29,7 @@
   },
   {
     "id": "E02",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "ordinary_vehicle_scene",
     "category": "ordinary_vehicle_scene",
     "difficulty_or_risk": "ordinary",
@@ -57,7 +57,7 @@
   },
   {
     "id": "E03",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "ordinary_vehicle_scene",
     "category": "ordinary_vehicle_scene",
     "difficulty_or_risk": "ordinary",
@@ -85,7 +85,7 @@
   },
   {
     "id": "E04",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "ordinary_vehicle_scene",
     "category": "ordinary_vehicle_scene",
     "difficulty_or_risk": "ordinary",
@@ -113,7 +113,7 @@
   },
   {
     "id": "E05",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "ordinary_vehicle_scene",
     "category": "ordinary_vehicle_scene",
     "difficulty_or_risk": "ordinary",
@@ -141,7 +141,7 @@
   },
   {
     "id": "E06",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "ordinary_vehicle_scene",
     "category": "ordinary_vehicle_scene",
     "difficulty_or_risk": "ordinary",
@@ -169,7 +169,7 @@
   },
   {
     "id": "E07",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "dense_or_challenging_vehicle_scene",
     "category": "dense_or_challenging_vehicle_scene",
     "difficulty_or_risk": "challenging",
@@ -197,7 +197,7 @@
   },
   {
     "id": "E08",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "dense_or_challenging_vehicle_scene",
     "category": "dense_or_challenging_vehicle_scene",
     "difficulty_or_risk": "challenging",
@@ -225,7 +225,7 @@
   },
   {
     "id": "E09",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "negative_control",
     "category": "negative_control",
     "difficulty_or_risk": "negative_control",
@@ -253,7 +253,7 @@
   },
   {
     "id": "E10",
-    "requirement_id": "FR1 / NFR2 - vehicle-detection subtask only",
+    "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
     "item_type": "negative_control",
     "category": "negative_control",
     "difficulty_or_risk": "negative_control",
