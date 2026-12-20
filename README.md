@@ -114,14 +114,14 @@ The FYP image hand-off is ready for offline SmartPark prototype development and 
 
 ## Week 5 — Model Selection (Topic 5)
 
-**Decision status: HOLD for final model acceptance; HOG-SVM retained as the provisional development baseline.** The ten-item detector subtask was run locally using the private FYP archive. HOG + Linear SVM scored precision/recall/F1 = **0.490/0.490/0.490** (median **91.40 ms per crop**); the empty-template difference baseline scored **0.319/0.294/0.306** (median **21.29 ms per crop**). These are agreement scores against model-assisted, visually reviewed pilot annotations, not an independent benchmark or the Topic 2 parking-bay occupancy macro-F1.
+**Decision status: HOLD for final model acceptance; HOG-SVM is the provisional development baseline.** Two local baselines were run on the same ten-item detector evaluation. HOG + Linear SVM achieved precision/recall/F1 = **0.490/0.490/0.490** (median **91.40 ms per crop**); empty-board reference difference achieved **0.319/0.294/0.306** (median **21.29 ms per crop**). Scores are agreement with model-assisted, visually reviewed pilot annotations, not an independent benchmark or Topic 2 parking-bay occupancy macro-F1.
 
 - [Model Selection Decision Record](docs/week5_model_selection_decision_record.md)
-- [10-item private evaluation specification](evaluation/week5_private_eval.json)
-- [Per-item execution results](evaluation/week5_evaluation_results.csv) and [aggregate summary](evaluation/week5_evaluation_summary.json)
-- [Local HOG-SVM and empty-template runner](scripts/week5_model_selection.py)
-- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — candidate C is documented but Not Tested in the current runtime because initial package/model download was blocked by DNS/network access
-- [Reproduction notebook](notebooks/week5_model_selection.ipynb)
+- [10-item evaluation specification](evaluation/week5_private_eval.json)
+- [Per-item results](evaluation/week5_evaluation_results.csv) and [aggregate summary](evaluation/week5_evaluation_summary.json)
+- [Reproducible HOG-SVM / empty-template runner](scripts/week5_model_selection.py)
+- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** in this environment because the package/model download was blocked by DNS/network access
+- [Colab/local notebook](notebooks/week5_model_selection.ipynb)
 - [Reproduction guide](notebooks/week5_model_selection.md)
 
-The private input ZIP and source images are not committed. The ten items reference crops from five underlying board frames across D01 and D05. Their labels retain model-assisted/visually reviewed provenance. Separate occupancy, tracking, reliability and privacy evaluations are still required before system acceptance.
+The private input ZIP and raw images are not committed. The ten items are crops from five underlying frames across D01 and D05, and retain model-assisted/visually reviewed label provenance. Occupancy, tracking, false-vacant, reliability, full-system latency and privacy-retention checks remain necessary before SmartPark AI can be accepted as a complete system.
