@@ -1,0 +1,162 @@
+[
+  {
+    "id": "E01",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "ordinary_single_vehicle",
+    "category": "clear_vehicle",
+    "difficulty_or_risk": "ordinary",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference; do not commit raw restricted image",
+    "scoring_note": "IoU >= 0.50 one-to-one box matching; record TP/FP/FN",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E02",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "ordinary_single_vehicle",
+    "category": "clear_vehicle",
+    "difficulty_or_risk": "ordinary",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 one-to-one box matching; record TP/FP/FN",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E03",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "small_distant_vehicle",
+    "category": "small_object",
+    "difficulty_or_risk": "challenging",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 one-to-one box matching; record TP/FP/FN",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E04",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "small_distant_vehicle",
+    "category": "small_object",
+    "difficulty_or_risk": "challenging",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 one-to-one box matching; record TP/FP/FN",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E05",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "partial_occlusion",
+    "category": "occlusion",
+    "difficulty_or_risk": "challenging",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 one-to-one box matching; document partially visible-object annotation policy",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E06",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "adjacent_vehicles",
+    "category": "overlap",
+    "difficulty_or_risk": "challenging",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 one-to-one matching; check duplicate/merged boxes",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E07",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "crowded_scene",
+    "category": "multiple_vehicles",
+    "difficulty_or_risk": "challenging",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 one-to-one box matching; report per-image counts",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E08",
+    "requirement_id": "FR1 / NFR2",
+    "item_type": "negative_image",
+    "category": "no_vehicle",
+    "difficulty_or_risk": "negative_control",
+    "input_reference": "TODO: authorised held-out negative image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "Manual verification that no target vehicle is visible; record annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "All predicted car boxes are false positives",
+    "metric": "false_positive_count"
+  },
+  {
+    "id": "E09",
+    "requirement_id": "FR1 / RAI1",
+    "item_type": "lighting_or_reflection",
+    "category": "visual_challenge",
+    "difficulty_or_risk": "challenging",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 matching; note reflection/shadow false detections",
+    "metric": "object_detection_precision_recall_f1"
+  },
+  {
+    "id": "E10",
+    "requirement_id": "FR1 / RAI1",
+    "item_type": "obstruction_or_uncertainty",
+    "category": "occlusion",
+    "difficulty_or_risk": "high_risk",
+    "input_reference": "TODO: authorised held-out image path + source record ID",
+    "ground_truth": {
+      "class_name": "car",
+      "boxes_xyxy": []
+    },
+    "ground_truth_source": "TODO: independent manual annotation file/version and annotator/date",
+    "evidence": "TODO: approved private image reference",
+    "scoring_note": "IoU >= 0.50 matching; record abstention/uncertainty behaviour downstream",
+    "metric": "object_detection_precision_recall_f1"
+  }
+]
