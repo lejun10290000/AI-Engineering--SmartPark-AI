@@ -6,7 +6,128 @@
   "prepared_index": "data/processed/image_manifest.csv",
   "prepared_index_sha256": "1967c41abb5e576891bb3c109ded4895fe44ab772470fcd5c21b8b87ef870b20",
   "original_record_count": 285,
+  "training_record_count": 17,
+  "evaluation_source_record_count": 5,
   "entries": [
+    {
+      "record_id": "D03:static_00_00000.jpg",
+      "source_id": "D03",
+      "image_path": "images/detector/train/static_00_00000.jpg",
+      "sha256": "d87ee2f2b0f19fc47a3c19422cea7b8727e5714ac434eef764bff5f2b7b58bb4",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D03:static_01_05000.jpg",
+      "source_id": "D03",
+      "image_path": "images/detector/train/static_01_05000.jpg",
+      "sha256": "590bdef0798c38fa926142f2822cea7b8727e5714ac434eef764bff5f2b7b58bb4",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D03:static_02_10000.jpg",
+      "source_id": "D03",
+      "image_path": "images/detector/train/static_02_10000.jpg",
+      "sha256": "ef82a9a207e0e4acea2c06ac7de16f9d1f44a6d6e6c522f4f34e880654d34bd2",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_00_00000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_00_00000.jpg",
+      "sha256": "3f39bc5f04c804d36d0a49365a2215e5378a38aba92a0e8b7e7afb53e78490c4",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_01_01500.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_01_01500.jpg",
+      "sha256": "97f22bb0539a748d4326319b6ddcb4798301147efc57edc7e381a5126d29da29",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_02_03000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_02_03000.jpg",
+      "sha256": "e92a6a9c06333a423228f976fcb4636fff3460aa042c3f06f6292768b0502f22",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_03_04500.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_03_04500.jpg",
+      "sha256": "16e11b9bafa99dc05c42c6db743c4b7fe2a6d46002bcbf3dbdfdbb333",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_04_06000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_04_06000.jpg",
+      "sha256": "6b683d88adb6e584d175bda9230514da78395024864f1c919bdd0381d351a749",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_05_07500.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_05_07500.jpg",
+      "sha256": "dc96e4027b75e3f457e03e22c067189a4395f6b37f12c495847c6e402603c184",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_06_09000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_06_09000.jpg",
+      "sha256": "a855c8efe66b1d0a4f84cabc6247277cde228fcffb79fbd0386ceefb64a48e71",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_10_15000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_10_15000.jpg",
+      "sha256": "7cf21feccd9f8a540692d4859d4d4d92e0d67c2e0118fccce24b62067c6d1d03",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_11_16500.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_11_16500.jpg",
+      "sha256": "35e702eca4ee6a68a5170357f56cb5fcfa7532b2c0d831e4710d41485d9ecdf7",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_12_18000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_12_18000.jpg",
+      "sha256": "b6c330e0d1511cffa495e78caef94380ecd36222ec8da010eacb3422fae8b34a",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_14_21000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_14_21000.jpg",
+      "sha256": "7a0dd1b8a4f1886a82a00859097ab0b7a7c74a4b6107db82f066a71e91a1abfc",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_16_24000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_16_24000.jpg",
+      "sha256": "7a257631b0174a8b0869d5f00fc1af275edfea1b2ae0b61f354db495c80dee15",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_18_27000.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_18_27000.jpg",
+      "sha256": "85e3790c6ec86dd198e1ec23e8aebd0130f1cf2df21b9e5edc2afb9501c7058e",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
+    {
+      "record_id": "D04:movement_19_28800.jpg",
+      "source_id": "D04",
+      "image_path": "images/detector/train/movement_19_28800.jpg",
+      "sha256": "0ea5d2eb7146e106d60b1bf1ead609de516499beb68078ba6a09fa2b6823ed00",
+      "annotation_origin": "model-assisted visually reviewed car boxes"
+    },
     {
       "record_id": "D01:older_00_00000.jpg",
       "source_id": "D01",
