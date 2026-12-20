@@ -1,52 +1,36 @@
-# Week 5 local evaluation runner — SmartPark AI
+# Week 5 — Reproducible Model Selection Runs
 
-This directory contains the reproducibility plan. The 10-item test cannot run until you populate `evaluation/week5_private_eval.json` with real authorised image references and independently annotated boxes. Do not use the existing replay telemetry as ground truth.
+## Current evidence
+The ten-item set is defined in `evaluation/week5_private_eval.json`. The original images and `manifest.json` remain in the private ZIP; do not commit the ZIP or extracted images to GitHub. The local runner reads the source manifest and verifies that every input path matches its source record.
 
-## Environment
+Ground-truth boxes retain the original model-assisted, visually reviewed pilot provenance. Results are a small selection screen, not an independent benchmark.
 
-Use the same machine and environment for each model. Record:
-
-- OS, CPU, GPU and available memory;
-- Python, PyTorch, Ultralytics and Transformers versions;
-- exact checkpoint revision and SHA-256;
-- image size, confidence threshold, precision/device and preprocessing;
-- timing boundary (model load excluded; image read/preprocessing/inference/post-processing declared consistently).
-
-## Candidate A and C (Ultralytics)
+## Candidate A and B — tested local baselines
+Install Python, OpenCV, NumPy and scikit-learn:
 
 ```bash
-pip install ultralytics
+pip install opencv-python-headless scikit-learn numpy
+python scripts/week5_model_selection.py \
+  --input-zip /path/to/smartpark_fyp_review_input.zip \
+  --eval-json evaluation/week5_private_eval.json \
+  --results-csv evaluation/week5_evaluation_results.csv
 ```
 
-```python
-from ultralytics import YOLO
-model = YOLO("yolo26n.pt")  # candidate A; repeat with yolo11n.pt for C
-results = model.predict(source=image_path, imgsz=640, conf=0.25, verbose=False)
-```
+Candidate A trains HOG + Linear SVM using D03/D04 full-board detector images only (201 positive and 1,801 negative windows). Candidate B uses the separate D02 empty-board image as a background reference. Both are run on the same ten crops and scored by one-to-one IoU >= 0.50 matching.
 
-Map model class IDs to the intended vehicle class from the model's own names. Do not assume that a class index is identical across models. Keep only the target vehicle class and export each predicted box in xyxy pixel coordinates with confidence.
+## Candidate C — optional pretrained RT-DETR R50vd
+Official model card: https://huggingface.co/PekingU/rtdetr_r50vd (Apache-2.0; Transformers object-detection route).
 
-## Candidate B (Transformers RT-DETR)
+Run this in an internet-enabled local or approved Colab runtime after installing Transformers, Accelerate, PyTorch and Pillow:
 
 ```bash
-pip install transformers torch pillow
+pip install transformers accelerate torch pillow
+python scripts/week5_run_rtdetr.py \
+  --input-zip /path/to/smartpark_fyp_review_input.zip \
+  --eval-json evaluation/week5_private_eval.json
 ```
 
-```python
-from transformers import pipeline
-detector = pipeline("object-detection", model="PekingU/rtdetr_r50vd", device=0)
-outputs = detector(image)
-```
+RT-DETR was Not Tested in the current run because package-index DNS/network access was unavailable. Do not mark it tested until actual result files are produced.
 
-Use the same image references. Confirm the label mapping and confidence threshold; log the model's actual label strings and output coordinate format before scoring.
-
-## Matching and metrics
-
-For each image and candidate:
-1. Filter to the same intended class (car/vehicle mapping documented for each checkpoint).
-2. Match predicted boxes to manual ground-truth boxes one-to-one at IoU >= 0.50 (greedy highest-IoU matching is acceptable if applied identically).
-3. Count TP, FP and FN; calculate precision, recall and F1. Empty images must still count all predictions as false positives.
-4. Record per-image latency with model loading excluded and a consistent timing boundary.
-5. Record ERROR results; never silently drop failed items.
-
-The `evaluation/week5_evaluation_results.csv` file is an empty results template. Populate it only from actual runs. Do not claim that detector F1 is the same as parking-bay occupancy macro-F1. The formal Topic 2 NFR1 latency test still requires at least 100 frames, and NFR2/NFR3/RAI1/RAI2/RAI3 require their own labelled scenarios and checks.
+## Interpretation boundary
+Object-detection F1 is not parking-bay occupancy macro-F1. This ten-item screen does not evaluate the separate Topic 2 tests for full-system p95 latency (at least 100 frames), tracking association, bay transitions, false-vacant recommendations, 20-run reliability or privacy retention.
