@@ -8,7 +8,7 @@ manifest and the Topic 3-derived evaluation/week5_source_lineage.json.
 Ground-truth boxes are model-assisted, visually reviewed pilot annotations.
 """
 from __future__ import annotations
-import argparse, csv, hashlib, json, platform, statistics, time
+import argparse, csv, hashlib, json, platform, statistics, time, os
 from pathlib import Path
 from zipfile import ZipFile
 import cv2
@@ -92,6 +92,7 @@ def main():
 
         # Shared training set and fixed seed for both classifiers.
         rng=np.random.default_rng(3563); positives=[]; negatives=[]; train_count=0
+        training_hashes={}
         training=[r for r in manifest["records"] if r.get("kind")=="detector_image"
                   and r.get("image_kind")=="board_crop" and r.get("source_id") in ("D03","D04")]
         for record in training:
@@ -101,6 +102,7 @@ def main():
             payload=archive.read(record["image_path"]); digest=hashlib.sha256(payload).hexdigest()
             if digest!=record["sha256"] or digest!=source["sha256"]:
                 raise ValueError(f"Training image SHA-256 mismatch: {record['record_id']}")
+            training_hashes[record["record_id"]]=digest
             image=cv2.imdecode(np.frombuffer(payload,np.uint8),cv2.IMREAD_COLOR)
             if image is None: raise ValueError(f"Training image decode failed: {record['record_id']}")
             train_count+=1; h,w=image.shape[:2]; gt=[]
@@ -184,8 +186,36 @@ def main():
             summaries[name]={"planned":10,"attempted":10,"completed":10,"scored":10,"errors":0,**total,
                 "precision":p,"recall":r,"f1":f,"median_latency_ms":statistics.median(lats),
                 "training_seconds":train_s,"training_images":train_count,"training_positive_windows":len(positives),
-                "training_negative_windows":len(negatives),"device":"CPU","source_hashes_verified":image_hashes,
+                "training_negative_windows":len(negatives),"training_feature_rows":len(y),
+                "device":"CPU","source_hashes_verified":image_hashes,
+                "training_hashes_verified":training_hashes,"private_manifest_sha256":private_hash,
+                "lineage_manifest":"evaluation/week5_source_lineage.json (derived from data/week3_manifest.json)",
+                "python_version":platform.python_version(),"opencv_version":cv2.__version__,
+                "scikit_learn_version":sklearn.__version__,
+                "cpu_model":next((line.split(":",1)[1].strip() for line in open("/proc/cpuinfo",encoding="utf-8")
+                                  if line.lower().startswith("model name")),platform.processor() or platform.machine()),
+                "logical_cpu_count":os.cpu_count(),
+                "hog_configuration":"window 48x96; block 16x16; block stride 8x8; cell 8x8; 9 bins; grayscale histogram equalisation",
+                "timing_boundary":"Per-crop detector processing; model training, ZIP reads, image decoding and output writing excluded.",
+                "cost_tco":{"hosted_api_fee":"0 for A/B; no hosted API used",
+                            "software_licence_payment":"No additional licence payment incurred; retain Apache-2.0 and BSD 3-Clause notices",
+                            "compute_invoice":"N.V.","electricity":"N.V.","annotation_and_engineering_labour":"N.V.",
+                            "hardware_depreciation":"N.V.","note":"No API fee does not imply zero total cost; full monetary TCO was not measured."},
                 "note":"Detection subtask only; annotation provenance is model-assisted and visually reviewed."}
+
+    scenario_groups={"ordinary_vehicle_crops":[f"E{i:02d}" for i in range(1,7)],
+                     "dense_scene_crops":["E07","E08"],"negative_control_crops":["E09","E10"]}
+    for candidate, summary in summaries.items():
+        breakdown={}
+        for group, ids in scenario_groups.items():
+            subset=[row for row in rows if row["candidate"]==candidate and row["item_id"] in ids]
+            tp=sum(int(row["tp"]) for row in subset); fp=sum(int(row["fp"]) for row in subset); fn=sum(int(row["fn"]) for row in subset)
+            p=tp/(tp+fp) if tp+fp else None; rec=tp/(tp+fn) if tp+fn else None
+            f=2*p*rec/(p+rec) if p is not None and rec is not None and p+rec else None
+            breakdown[group]={"items":len(subset),"tp":tp,"fp":fp,"fn":fn,
+                              "precision":p,"recall":rec,"f1":f,
+                              "median_latency_ms":statistics.median(float(row["latency_ms"]) for row in subset) if subset else None}
+        summary["scenario_breakdown"]=breakdown
 
     summaries["rtdetr_r50vd"]={"status":"Not Tested","model_id":"PekingU/rtdetr_r50vd","planned":10,
         "attempted":0,"completed":0,"scored":0,"errors":0,
