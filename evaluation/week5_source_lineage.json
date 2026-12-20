@@ -20,7 +20,7 @@
       "record_id": "D03:static_01_05000.jpg",
       "source_id": "D03",
       "image_path": "images/detector/train/static_01_05000.jpg",
-      "sha256": "590bdef0798c38fa926142f2822cea7b8727e5714ac434eef764bff5f2b7b58bb4",
+      "sha256": "590bdef0798c38fa9261427ddd4f66ac4cb7e9e06717c7dd2730178a6ba0025a",
       "annotation_origin": "model-assisted visually reviewed car boxes"
     },
     {
@@ -55,7 +55,7 @@
       "record_id": "D04:movement_03_04500.jpg",
       "source_id": "D04",
       "image_path": "images/detector/train/movement_03_04500.jpg",
-      "sha256": "16e11b9bafa99dc05c42c6db743c4b7fe2a6d46002bcbf3dbdfdbb333",
+      "sha256": "16e11b9bafa99dc05c42c6db743c4b7fe2a6d46002bcbf3db425e2764532ae61",
       "annotation_origin": "model-assisted visually reviewed car boxes"
     },
     {
