@@ -150,6 +150,9 @@ def main():
                     inter=max(0,ix2-ix1)*max(0,iy2-iy1)
                     if area and inter/area>=.70:
                         truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
+                expected_count=int(item['ground_truth']['box_count'])
+                if len(truth)!=expected_count:
+                    raise ValueError(f"{item['id']}: manifest/crop produced {len(truth)} boxes but evaluation JSON declares {expected_count}.")
                 t=time.perf_counter()
                 pred=detect_hog(crop) if candidate=="hog_svm" else detect_difference(full,item["crop_xyxy"])
                 latency=(time.perf_counter()-t)*1000
