@@ -126,5 +126,6 @@ The labels are model-assisted, visually reviewed pilot annotations, not independ
 - [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** because package-index DNS access failed
 - [Colab/local notebook](notebooks/week5_model_selection.ipynb) and [reproduction guide](notebooks/week5_model_selection.md)
 - [RT-DETR access attempt and recovery plan](docs/week5_access_attempt.md)
+- [Supporting evidence and run configuration](docs/week5_supporting_evidence.md)
 
 The private archive and raw images are not committed. Full TCO, target-laptop latency, independent occupancy labels, tracking, false-vacant checks, reliability and privacy-retention tests remain outstanding.
