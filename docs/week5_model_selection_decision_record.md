@@ -1,6 +1,6 @@
 # SmartPark AI — Model Selection Decision Record (MSDR)
 
-**Version:** 0.1 (draft for Topic 5)  
+**Version:** 0.2 (provisional draft)  
 **Prepared:** 20 December 2026  
 **Owner:** Chua Le Jun  
 **Project:** SmartPark AI — Computer Vision-Based Parking Occupancy Detection and Vehicle Tracking  
@@ -183,7 +183,7 @@ Revisit this decision when any of the following occurs:
 
 ## 10. Decision version and evidence register
 
-**MSDR version:** 0.1 (draft)  
+**MSDR version:** 0.2 (provisional draft)  
 **Prepared:** 20 December 2026  
 **Owner:** Chua Le Jun  
 **Candidate versions:** record checkpoint revisions/hashes and runtime versions at execution.  
