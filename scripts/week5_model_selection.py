@@ -6,7 +6,7 @@ evaluation inputs are crops from D01/D05. Ground truth comes from manifest.json
 and retains the pilot's model-assisted/visually reviewed annotation provenance.
 """
 from __future__ import annotations
-import argparse, csv, json, platform, time
+import argparse, csv, hashlib, json, platform, time
 from pathlib import Path
 from zipfile import ZipFile
 import cv2
@@ -36,6 +36,8 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input-zip",type=Path,required=True)
     ap.add_argument("--eval-json",type=Path,default=Path("evaluation/week5_private_eval.json"))
+    ap.add_argument("--week3-manifest",type=Path,default=Path("data/week3_manifest.json"),
+                    help="Audited Topic 3 manifest used to verify each referenced source image hash.")
     ap.add_argument("--results-csv",type=Path,default=Path("evaluation/week5_evaluation_results.csv"))
     ap.add_argument("--predictions-json",type=Path,default=Path("evaluation/week5_predictions_local.json"))
     ap.add_argument("--summary-json",type=Path,default=Path("evaluation/week5_evaluation_summary.json"))
@@ -45,15 +47,48 @@ def main():
     with ZipFile(args.input_zip) as z:
         manifest=json.loads(z.read("manifest.json"))
         records={r["record_id"]:r for r in manifest["records"]}
+        if not args.week3_manifest.is_file():
+            raise FileNotFoundError(
+                f"Audited Topic 3 manifest not found: {args.week3_manifest}. "
+                "Run from the repository root or pass --week3-manifest."
+            )
+        week3=json.loads(args.week3_manifest.read_text(encoding="utf-8"))
+        week3_records={r["record_id"]:r for r in week3.get("records", [])}
+
+        def verify_lineage(record):
+            record_id=record["record_id"]
+            audited=week3_records.get(record_id)
+            if audited is None:
+                raise ValueError(f"{record_id}: record is absent from data/week3_manifest.json.")
+            if audited.get("image_path") != record.get("image_path"):
+                raise ValueError(f"{record_id}: private archive path differs from Topic 3 lineage.")
+            payload=z.read(record["image_path"])
+            actual=hashlib.sha256(payload).hexdigest()
+            expected_private=record.get("sha256")
+            expected_week3=audited.get("sha256")
+            if not expected_private or not expected_week3:
+                raise ValueError(f"{record_id}: missing SHA-256 in one of the manifests.")
+            if actual != expected_private or actual != expected_week3:
+                raise ValueError(f"{record_id}: SHA-256 mismatch against private and/or Topic 3 manifest.")
+            return payload
+
         images={}
         for item in items:
             record=records[item["source_record_id"]]
             if record["image_path"]!=item["input_reference"]:
                 raise ValueError(f"{item['id']}: source record/path mismatch.")
             if item["input_reference"] not in images:
-                raw=np.frombuffer(z.read(item["input_reference"]),np.uint8)
+                raw=np.frombuffer(verify_lineage(record),np.uint8)
                 images[item["input_reference"]]=cv2.imdecode(raw,cv2.IMREAD_COLOR)
-        empty=cv2.imdecode(np.frombuffer(z.read("images/detector/train/empty_board.jpg"),np.uint8),cv2.IMREAD_COLOR)
+
+        empty_record=next(
+            (r for r in manifest["records"] if r.get("image_path")=="images/detector/train/empty_board.jpg"),
+            None,
+        )
+        if empty_record is None:
+            raise ValueError("D02 empty-board reference is missing from the private source manifest.")
+        empty_payload=verify_lineage(empty_record)
+        empty=cv2.imdecode(np.frombuffer(empty_payload,np.uint8),cv2.IMREAD_COLOR)
 
         # HOG + Linear SVM feature extractor
         hog=cv2.HOGDescriptor((48,96),(16,16),(8,8),(8,8),9)
@@ -67,8 +102,11 @@ def main():
         positives=[]; negatives=[]
         train=[r for r in manifest["records"] if r.get("kind")=="detector_image"
                and r.get("image_kind")=="board_crop" and r.get("source_id") in ("D03","D04")]
+        verified_training_records=0
         for r in train:
-            im=cv2.imdecode(np.frombuffer(z.read(r["image_path"]),np.uint8),cv2.IMREAD_COLOR)
+            training_payload=verify_lineage(r)
+            verified_training_records+=1
+            im=cv2.imdecode(np.frombuffer(training_payload,np.uint8),cv2.IMREAD_COLOR)
             h,w=im.shape[:2]; boxes=[]
             for cls,xc,yc,bw,bh in r.get("boxes",[]):
                 if int(cls)!=0: continue
@@ -97,6 +135,7 @@ def main():
                 np.array([1]*len(positives)+[0]*len(negatives)))
         hog.setSVMDetector(np.append(svm.coef_.ravel().astype(np.float32),np.float32(svm.intercept_[0])))
         print(f"HOG-SVM training: {len(positives)} positive and {len(negatives)} negative windows from D03/D04.")
+        print(f"Lineage verified: {len(images)} evaluation source images + {verified_training_records} training images + D02 reference against data/week3_manifest.json.")
 
         def nms(boxes,scores,threshold=.25):
             order=np.argsort(scores)[::-1]; keep=[]
@@ -178,7 +217,11 @@ def main():
               "opencv_version":cv2.__version__,"scikit_learn_version":sklearn.__version__,
               "python_version":platform.python_version(),
               "timing_boundary":"Per-crop detector processing only; ZIP read/decode, model training and output writing excluded.",
-              "training_scope":"HOG-SVM trained on D03/D04; empty-template baseline uses D02 empty-board reference."}
+              "training_scope":"HOG-SVM trained on D03/D04; empty-template baseline uses D02 empty-board reference.",
+              "lineage_manifest":"data/week3_manifest.json",
+              "lineage_check":"SHA-256 checked against archive manifest.json and audited Topic 3 week3_manifest.json for all evaluation, training and D02 reference images.",
+              "cpu_environment":platform.processor() or platform.machine(),
+              "logical_cpu_count":__import__("os").cpu_count()}
             print(candidate,summaries[candidate])
     args.results_csv.parent.mkdir(parents=True,exist_ok=True)
     with args.results_csv.open("w",newline="",encoding="utf-8") as stream:
