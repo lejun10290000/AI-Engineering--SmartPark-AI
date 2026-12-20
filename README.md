@@ -114,7 +114,7 @@ The FYP image hand-off is ready for offline SmartPark prototype development and 
 
 ## Week 5 — Model Selection (Topic 5)
 
-**Decision status: HOLD for final model acceptance; HOG-SVM is the provisional development baseline.** Two local baselines were run on the same ten-item detector evaluation. HOG + Linear SVM achieved precision/recall/F1 = **0.490/0.490/0.490** (median **91.40 ms per crop**); empty-board reference difference achieved **0.319/0.294/0.306** (median **21.29 ms per crop**). Scores are agreement with model-assisted, visually reviewed pilot annotations, not an independent benchmark or Topic 2 parking-bay occupancy macro-F1.
+**Decision status: HOLD for final model acceptance; HOG-SVM is the provisional development baseline.** Two local baselines were run on the same ten-item detector evaluation. HOG + Linear SVM achieved precision/recall/F1 = **0.490/0.490/0.490** (median **110.70 ms per crop**); empty-board reference difference achieved **0.319/0.294/0.306** (median **20.89 ms per crop**). Scores are agreement with model-assisted, visually reviewed pilot annotations, not an independent benchmark or Topic 2 parking-bay occupancy macro-F1.
 
 - [Model Selection Decision Record](docs/week5_model_selection_decision_record.md)
 - [10-item evaluation specification](evaluation/week5_private_eval.json)
