@@ -120,6 +120,7 @@ The FYP image hand-off is ready for offline SmartPark prototype development and 
 - [10-item private evaluation specification](evaluation/week5_private_eval.json)
 - [Execution results template](evaluation/week5_evaluation_results.csv)
 - [Reproducible runner instructions](notebooks/week5_model_selection.md)
+- [Local detector evaluation runner](scripts/week5_model_selection.py)
 
 The approved Week 4 data contains 85 detector-pilot images with model-assisted, visually reviewed boxes and 200 replay frames with prototype telemetry. These are development/replay evidence, not independent ground truth. Manually annotate a session-separated held-out set before scoring the model candidates. Keep private image bytes and source mappings in approved storage; do not add them to the public repository.
 
