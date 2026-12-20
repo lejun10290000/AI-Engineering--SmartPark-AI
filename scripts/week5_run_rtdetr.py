@@ -1,57 +1,71 @@
 #!/usr/bin/env python3
-"""Optional RT-DETR run for the same SmartPark ten-item evaluation.
-
-Install transformers, accelerate, torch and pillow first. First run requires
-internet to download PekingU/rtdetr_r50vd. Private ZIP and images remain local.
-"""
-import argparse,csv,json,time
+"""Optional RT-DETR R50vd run on the same Week 5 ten-item private test."""
+import argparse,csv,hashlib,json,statistics,time
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
-from io import BytesIO
 from PIL import Image
 import torch
 from transformers import pipeline
 
 def iou(a,b):
  x1,y1=max(a[0],b[0]),max(a[1],b[1]);x2,y2=min(a[2],b[2]),min(a[3],b[3])
- inter=max(0,x2-x1)*max(0,y2-y1);aa=max(0,a[2]-a[0])*max(0,a[3]-a[1]);bb=max(0,a[2]-a[0])*max(0,a[3]-a[1])
- return inter/(aa+bb-inter) if aa+bb>inter else 0
+ inter=max(0,x2-x1)*max(0,y2-y1);aa=max(0,a[2]-a[0])*max(0,a[3]-a[1]);bb=max(0,b[2]-b[0])*max(0,b[3]-b[1])
+ return inter/(aa+bb-inter) if aa+bb>inter else 0.0
 def match(pred,truth):
- pairs=sorted([(iou(p,g),i,j) for i,p in enumerate(pred) for j,g in enumerate(truth) if iou(p,g)>=.5],reverse=True)
+ pairs=sorted(((iou(p,g),pi,gi) for pi,p in enumerate(pred) for gi,g in enumerate(truth) if iou(p,g)>=.5),reverse=True)
  up,ug=set(),set()
- for _,i,j in pairs:
-  if i not in up and j not in ug: up.add(i);ug.add(j)
+ for _,pi,gi in pairs:
+  if pi not in up and gi not in ug:up.add(pi);ug.add(gi)
  return len(up),len(pred)-len(up),len(truth)-len(ug)
-ap=argparse.ArgumentParser();ap.add_argument('--input-zip',type=Path,required=True);ap.add_argument('--eval-json',type=Path,default=Path('evaluation/week5_private_eval.json'));ap.add_argument('--results-csv',type=Path,default=Path('evaluation/week5_rtdetr_results.csv'));ap.add_argument('--summary-json',type=Path,default=Path('evaluation/week5_rtdetr_summary.json'));ap.add_argument('--device',default='cpu');args=ap.parse_args()
-items=json.loads(args.eval_json.read_text()); assert len(items)==10
-device=int(args.device.split(':',1)[1]) if args.device.startswith('cuda:') else (0 if args.device=='cuda' else -1)
-if device>=0 and not torch.cuda.is_available(): raise RuntimeError('CUDA not available')
-detector=pipeline('object-detection',model='PekingU/rtdetr_r50vd',device=device)
-revision=str(getattr(detector.model.config,'_commit_hash','N.V.')); rows=[]; totals=[0,0,0]; times=[]
+ap=argparse.ArgumentParser();ap.add_argument('--input-zip',type=Path,required=True)
+ap.add_argument('--eval-json',type=Path,default=Path('evaluation/week5_private_eval.json'))
+ap.add_argument('--lineage-json',type=Path,default=Path('evaluation/week5_source_lineage.json'))
+ap.add_argument('--results-csv',type=Path,default=Path('evaluation/week5_rtdetr_results.csv'))
+ap.add_argument('--summary-json',type=Path,default=Path('evaluation/week5_rtdetr_summary.json'))
+ap.add_argument('--device',default='cpu');ap.add_argument('--threshold',type=float,default=.25);args=ap.parse_args()
+items=json.loads(args.eval_json.read_text());lineage=json.loads(args.lineage_json.read_text())
+links={x['record_id']:x for x in lineage['entries']}
+dev=int(args.device.split(':',1)[1]) if args.device.startswith('cuda:') and ':' in args.device else (0 if args.device=='cuda' else -1)
+if dev>=0 and not torch.cuda.is_available():raise RuntimeError('CUDA requested but not available.')
+detector=pipeline('object-detection',model='PekingU/rtdetr_r50vd',device=dev)
+revision=str(getattr(detector.model.config,'_commit_hash','N.V.'))
+rows=[];total=[0,0,0];times=[]
 with ZipFile(args.input_zip) as z:
- records={r['record_id']:r for r in json.loads(z.read('manifest.json'))['records']}
+ mb=z.read('manifest.json');mh=hashlib.sha256(mb).hexdigest()
+ if mh!=lineage['private_manifest_sha256']:raise ValueError('Private manifest SHA-256 differs from Topic 3 lineage.')
+ records={x['record_id']:x for x in json.loads(mb)['records']}
  for item in items:
-  rec=records[item['source_record_id']]
-  if rec['image_path']!=item['input_reference']: raise ValueError('Manifest path mismatch')
-  full=Image.open(BytesIO(z.read(item['input_reference']))).convert('RGB');x0,y0,x1,y1=item['crop_xyxy'];crop=full.crop((x0,y0,x1,y1));w,h=full.size
-  truth=[]
-  for cls,xc,yc,bw,bh in rec.get('boxes',[]):
-   if int(cls)!=0: continue
-   bx1=(xc-bw/2)*w;by1=(yc-bh/2)*h;bx2=(xc+bw/2)*w;by2=(yc+bh/2)*h
-   ix1=max(bx1,x0);iy1=max(by1,y0);ix2=min(bx2,x1);iy2=min(by2,y1);area=max(0,bx2-bx1)*max(0,by2-by1);inter=max(0,ix2-ix1)*max(0,iy2-iy1)
-   if area and inter/area>=.70:truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
-  t=time.perf_counter();outputs=detector(crop,threshold=.25)
-  if device>=0:torch.cuda.synchronize()
-  ms=(time.perf_counter()-t)*1000;pred=[]
+  record=records[item['source_record_id']];source=links[item['source_record_id']]
+  if record['image_path']!=item['input_reference'] or source['image_path']!=item['input_reference']:raise ValueError('Source path mismatch.')
+  payload=z.read(item['input_reference']);digest=hashlib.sha256(payload).hexdigest()
+  if digest!=record['sha256'] or digest!=source['sha256']:raise ValueError('Source image SHA-256 mismatch.')
+  full=Image.open(BytesIO(payload)).convert('RGB');W,H=full.size;x0,y0,x1,y1=item['crop_xyxy'];crop=full.crop((x0,y0,x1,y1));truth=[]
+  for cls,xc,yc,bw,bh in record.get('boxes',[]):
+   if int(cls)!=0:continue
+   bx1,by1=(xc-bw/2)*W,(yc-bh/2)*H;bx2,by2=(xc+bw/2)*W,(yc+bh/2)*H
+   ix1,iy1=max(bx1,x0),max(by1,y0);ix2,iy2=min(bx2,x1),min(by2,y1)
+   area=max(0,bx2-bx1)*max(0,by2-by1);inter=max(0,ix2-ix1)*max(0,iy2-iy1)
+   if area and inter/area>=.7:truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
+  if len(truth)!=int(item['ground_truth']['box_count']):raise ValueError('Ground-truth count mismatch.')
+  started=time.perf_counter();outputs=detector(crop,threshold=args.threshold)
+  if dev>=0:torch.cuda.synchronize()
+  latency=(time.perf_counter()-started)*1000;pred=[]
   for out in outputs:
-   if str(out['label']).lower()=='car':
+   if str(out.get('label','')).lower()=='car':
     b=out['box'];pred.append([float(b['xmin']),float(b['ymin']),float(b['xmax']),float(b['ymax'])])
-  tp,fp,fn=match(pred,truth);totals[0]+=tp;totals[1]+=fp;totals[2]+=fn;times.append(ms)
-  rows.append({'candidate':'rtdetr_r50vd','item_id':item['id'],'status':'OK','tp':tp,'fp':fp,'fn':fn,'latency_ms':round(ms,3),'device':args.device,'revision':revision})
-p=totals[0]/(totals[0]+totals[1]) if totals[0]+totals[1] else 0;r=totals[0]/(totals[0]+totals[2]) if totals[0]+totals[2] else 0;f=2*p*r/(p+r) if p+r else 0
+  tp,fp,fn=match(pred,truth);total[0]+=tp;total[1]+=fp;total[2]+=fn;times.append(latency)
+  rows.append({'candidate':'rtdetr_r50vd','item_id':item['id'],'status':'OK','tp':tp,'fp':fp,'fn':fn,
+    'latency_ms':round(latency,3),'device':args.device,'model_revision':revision,
+    'notes':f'predictions={len(pred)}; ground_truth={len(truth)}'})
+p=total[0]/(total[0]+total[1]) if total[0]+total[1] else 0;r=total[0]/(total[0]+total[2]) if total[0]+total[2] else 0;f=2*p*r/(p+r) if p+r else 0
 args.results_csv.parent.mkdir(parents=True,exist_ok=True)
-with args.results_csv.open('w',newline='') as s:
- w=csv.DictWriter(s,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
-summary={'candidate':'rtdetr_r50vd','model_id':'PekingU/rtdetr_r50vd','revision':revision,'planned':10,'attempted':10,'completed':10,'errors':0,'tp':totals[0],'fp':totals[1],'fn':totals[2],'precision':p,'recall':r,'f1':f,'median_latency_ms':sorted(times)[len(times)//2],'device':args.device,'ground_truth_note':'Model-assisted visually reviewed pilot annotations; limited selection evidence.'}
+with args.results_csv.open('w',newline='',encoding='utf-8') as stream:
+ w=csv.DictWriter(stream,fieldnames=list(rows[0].keys()));w.writeheader();w.writerows(rows)
+summary={'candidate':'rtdetr_r50vd','model_id':'PekingU/rtdetr_r50vd','checkpoint_revision':revision,
+ 'planned':10,'attempted':10,'completed':10,'scored':10,'errors':0,'tp':total[0],'fp':total[1],'fn':total[2],
+ 'precision':p,'recall':r,'f1':f,'median_latency_ms':statistics.median(times),'device':args.device,
+ 'confidence_threshold':args.threshold,'iou_threshold':.5,'model_card':'https://huggingface.co/PekingU/rtdetr_r50vd',
+ 'licence':'Apache-2.0','ground_truth':'Model-assisted visually reviewed pilot annotations; limited selection evidence.'}
 args.summary_json.parent.mkdir(parents=True,exist_ok=True);args.summary_json.write_text(json.dumps(summary,indent=2)+'\n')
 print(json.dumps(summary,indent=2))
