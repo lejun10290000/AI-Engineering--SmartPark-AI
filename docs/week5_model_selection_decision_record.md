@@ -1,11 +1,11 @@
 # SmartPark AI — Model Selection Decision Record
 
-**Version:** 1.2 | **Date:** 21 December 2026 | **Owner:** Chua Le Jun  
+**Version:** 1.3 | **Date:** 21 December 2026 | **Owner:** Chua Le Jun  
 **Decision:** **PROVISIONAL — HOG + Linear SVM is the preferred development baseline. Final model/system acceptance remains HOLD.**
 
 ## 1. Decision context and Topic 2–4 traceability
 
-SmartPark AI is a computer-vision prototype for a miniature parking layout. It is intended to help visitors find available bays and help operators monitor occupancy. It is not a live shopping-centre deployment and does not control real vehicles. The Topic 5 model-level task is **detecting miniature toy cars in camera images**. Detection supplies vehicle boxes for downstream logic; it does not implement bay occupancy, persistent tracking or safe guidance by itself.
+SmartPark AI is a computer-vision prototype for a miniature parking layout. It is intended to help visitors find available bays and help operators monitor occupancy. It is not a live shopping-centre deployment and does not control real vehicles. The Topic 5 model-level task is **detecting miniature toy cars in camera images**. This experiment evaluates only the vehicle-detection component that supports **FR2**: it proposes car bounding boxes for downstream processing. It does **not** evaluate FR2's track continuity, FR1 parking-bay occupancy classification, or NFR2 occupancy macro-F1; tracking, occupancy, bay-state transitions and safe guidance remain separate application functions.
 
 The decision traces to Topic 2 requirements: **FR1–FR5** cover occupancy, tracking, bay-state updates, vacant-only selection and guidance; **NFR1–NFR4** set p95 latency ≤2.0 seconds over ≥100 frames, occupancy macro-F1 ≥0.90, track association ≥90% and at least 19/20 successful repeated sequences; **RAI1–RAI3** require zero false-vacant events in at least 100 occupied-bay observations, zero guidance from incorrect/unconfirmed tracks and zero privacy-violating retained files in a 100-file review.
 
@@ -28,11 +28,11 @@ The decision traces to Topic 2 requirements: **FR1–FR5** cover occupancy, trac
 
 ### Candidate inventory
 
-| Candidate | Model / task | Access, licence and status |
-|---|---|---|
-| A | **HOG + Linear SVM** — project-built car-window classifier using OpenCV HOG and scikit-learn `LinearSVC`. | Local CPU; OpenCV 4.13.0 Apache-2.0; scikit-learn 1.8.0 BSD 3-Clause. **Tested 10/10.** |
-| B | **HOG + Random Forest** — project-built classifier using the same HOG features and `RandomForestClassifier`. | Local CPU; same library licences as A. **Tested 10/10.** |
-| C | **PekingU/rtdetr_r50vd** — RT-DETR ResNet-50 object detector. | Intended local Transformers inference; model card states Apache-2.0. **Not Tested:** package-index DNS failure prevented installation and checkpoint download. |
+| Candidate | Exact model identity / version and developer | Task and input/output contract | Access path, licence and execution status |
+|---|---|---|---|
+| A | **HOG + Linear SVM v1** — custom SmartPark AI project implementation; trained at run time with scikit-learn `LinearSVC`. No separately versioned or persisted model checkpoint. | Vehicle-detection component for FR2. Input: image crop (BGR). Pre-processing: greyscale conversion, histogram equalisation and HOG features. Output: proposed car bounding boxes `[x1, y1, x2, y2]`; no occupancy or track identity output. | Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain their notices. **Tested 10/10.** |
+| B | **HOG + Random Forest v1** — custom SmartPark AI project implementation; trained at run time with scikit-learn `RandomForestClassifier`. No separately versioned or persisted model checkpoint. | Same vehicle-detection task and image-crop input as A. Uses the shared HOG training features and multi-scale sliding windows. Output: proposed car bounding boxes `[x1, y1, x2, y2]`; no occupancy or track identity output. | Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain their notices. **Tested 10/10.** |
+| C | **`PekingU/rtdetr_r50vd`** — RT-DETR ResNet-50 object detector; model-card developers: **Yian Zhao and Sangbum Choi**. Model ID is exact; checkpoint revision is **N.V.** because weights were not downloaded. | General object detection. Input: RGB image/crop. Output: predicted object labels, confidence scores and bounding boxes; the SmartPark runner would retain the `car` label for comparison. | Intended local inference through Hugging Face Transformers using `scripts/week5_run_rtdetr.py`; Apache-2.0 model-card licence. **Not Tested:** package-index DNS failure prevented installation and checkpoint download. |
 
 - **Privacy/provider handling:** A and B run locally; private footage stays in approved storage. C is intended for local inference but was not executed.
 - **Lineage/transparency/licence:** A and B trace to D03/D04 and use OpenCV Apache-2.0 plus scikit-learn BSD 3-Clause. C has a public Apache-2.0 model card; no downloaded revision is available.
@@ -42,18 +42,18 @@ The decision traces to Topic 2 requirements: **FR1–FR5** cover occupancy, trac
 - **Cost/TCO:** A and B incurred no hosted API fee; electricity, compute invoice, annotation labour and hardware allocation remain N.V. C's download/runtime costs are unmeasured.
 - **Engineering effort:** A requires HOG/SVM, sliding windows and NMS; B adds multi-scale RF scoring; C requires Transformers/PyTorch, checkpoint download, class mapping and runtime checks.
 
-**Official sources checked 20 December 2026:** [OpenCV HOGDescriptor API](https://docs.opencv.org/4.x/d5/d33/structcv_1_1HOGDescriptor.html); [OpenCV licence](https://opencv.org/license/); [scikit-learn LinearSVC](https://scikit-learn.org/1.8/modules/generated/sklearn.svm.LinearSVC.html); [RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html); [scikit-learn licence](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING); [RT-DETR R50vd model card](https://huggingface.co/PekingU/rtdetr_r50vd).
+**Official sources checked 20 December 2026:** [OpenCV HOGDescriptor API](https://docs.opencv.org/4.x/d5/d33/structcv_1_1HOGDescriptor.html); [OpenCV licence](https://opencv.org/license/); [scikit-learn LinearSVC](https://scikit-learn.org/1.8/modules/generated/sklearn.svm.LinearSVC.html); [RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html); [scikit-learn licence](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING). **RT-DETR model-card identity/developer metadata rechecked 21 December 2026:** [PekingU/rtdetr_r50vd model card](https://huggingface.co/PekingU/rtdetr_r50vd), which identifies Yian Zhao and Sangbum Choi as developers and lists Apache-2.0.
 
 ## 4. Hard filters and soft priorities
 
 | ID | Constraint | Evidence / status |
 |---|---|---|
 | H1 — Topic 4 / RAI3 | Approved miniature data and local processing; no unapproved external transmission. | **PASS for A/B:** Topic 4 GO for offline work and both ran locally. C has a documented local route but was not executed. |
-| H2 — FR1 | Image-based vehicle detection and usable box outputs. | **PASS for A/B; documentary capability for C** via its model card. |
+| H2 — FR2 (vehicle-detection component only) | Image-based toy-car detection with usable bounding-box outputs; this filter does not assess FR2 track continuity. | **PASS for A/B for the detection subtask; documentary capability only for C.** Full FR2 tracking remains untested. |
 | H3 — permitted use | Identify licence/access route. | **PASS for documented routes**, subject to retaining notices and checking dependency licences for redistribution. |
 | H4 — NFR2 / RAI1 | Occupancy macro-F1 ≥0.90 and zero false-vacant events. | **PENDING:** requires separate labelled bay-state evaluation. |
 | H5 — NFR1 | Full frame-to-result p95 ≤2.0 s over ≥100 frames. | **PENDING:** requires camera-to-result measurement on target hardware. |
-| S1 — NFR3 | Prefer higher detection quality; eventual track association ≥90%. | Compared on the ten-item detection task; tracker test remains separate. |
+| S1 — FR2 (detection component) | Prefer stronger vehicle-box detection quality for the next development step; do not infer track continuity from detector scores. | Compared on the ten-item detection task. NFR3 track association ≥90% remains a separate, untested system measure. |
 | S2 — operations | Prefer practical local deployment and manageable latency/maintenance. | Training/per-crop latency measured; full TCO not measured. |
 
 A and B passed the documented local-data, modality and library-licence checks and were eligible for the mini evaluation. C is documentary-only and Not Tested, not a failed model. H4/H5 are system-level targets and are not marked PASS on the basis of detector results.
@@ -61,6 +61,8 @@ A and B passed the documented local-data, modality and library-licence checks an
 ## 5. Ten-item private mini evaluation
 
 **Coverage.** `evaluation/week5_private_eval.json` contains six ordinary vehicle crops (E01–E06), two dense-scene crops (E07–E08) and two no-car road-region controls (E09–E10). The positive crops contain 51 reference boxes. They are crops from five source frames across D01 validation and D05 test groups, not ten independent recordings.
+
+**Requirement mapping.** All ten specification items are mapped to **FR2 — vehicle-detection component only**. The measured output is car-box detection. It does not establish FR2's cross-frame tracking requirement, and it must not be reported as an FR1/NFR2 parking-bay occupancy result.
 
 **Training/evaluation split.** Both models use the same 201 positive and 1,801 negative HOG windows extracted from 17 original D03/D04 development board images. Evaluation crops come from D01/D05, separate source aliases from training; no evaluation crop was used for training. The sample remains too small for generalisation claims.
 
@@ -115,7 +117,7 @@ Revisit the decision when RT-DETR or another candidate is tested; independent se
 
 ## 10. Decision version and evidence register
 
-**MSDR v1.2 | 21 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, the ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, notebook, official documentation and RT-DETR access log.
+**MSDR v1.3 | 21 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, the ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, notebook, official documentation and RT-DETR access log.
 
 Supporting files: `evaluation/week5_private_eval.json`, `evaluation/week5_source_lineage.json`, `evaluation/week5_evaluation_results.csv`, `evaluation/week5_evaluation_summary.json`, `scripts/week5_model_selection.py`, `scripts/week5_run_rtdetr.py`, `notebooks/week5_model_selection.ipynb`, `notebooks/week5_model_selection.md`, `docs/week5_access_attempt.md` and `docs/week5_supporting_evidence.md`.
 
