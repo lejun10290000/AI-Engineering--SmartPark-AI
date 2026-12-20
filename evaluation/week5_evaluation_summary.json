@@ -10,15 +10,15 @@
     "precision": 0.49019607843137253,
     "recall": 0.49019607843137253,
     "f1": 0.49019607843137253,
-    "median_latency_ms": 91.40013699993688,
+    "median_latency_ms": 110.69887150006252,
     "device": "CPU",
     "ground_truth": "model-assisted visually reviewed pilot annotations; limited selection evidence",
-    "note": "This is a detector subtask screen, not parking-bay macro-F1, tracking evaluation or production acceptance.",
+    "note": "Detector subtask screen only; not parking-bay macro-F1, tracking evaluation or production acceptance.",
     "opencv_version": "4.13.0",
     "scikit_learn_version": "1.8.0",
     "python_version": "3.13.5",
-    "timing_boundary": "Per-crop detector processing only; ZIP reading, image decoding, model training, and output writing excluded.",
-    "training_scope": "HOG-SVM trained on original full-board detector images from source aliases D03 and D04 only; empty-template baseline used D02 empty-board reference."
+    "timing_boundary": "Per-crop detector processing only; ZIP reading, image decoding, model training and output writing excluded.",
+    "training_scope": "HOG-SVM trained on original full-board detector images from D03/D04 only."
   },
   "empty_template_difference": {
     "planned": 10,
@@ -31,15 +31,15 @@
     "precision": 0.3191489361702128,
     "recall": 0.29411764705882354,
     "f1": 0.3061224489795919,
-    "median_latency_ms": 21.287822000198672,
+    "median_latency_ms": 20.89032499975474,
     "device": "CPU",
     "ground_truth": "model-assisted visually reviewed pilot annotations; limited selection evidence",
-    "note": "This is a detector subtask screen, not parking-bay macro-F1, tracking evaluation or production acceptance.",
+    "note": "Detector subtask screen only; not parking-bay macro-F1, tracking evaluation or production acceptance.",
     "opencv_version": "4.13.0",
     "scikit_learn_version": "1.8.0",
     "python_version": "3.13.5",
-    "timing_boundary": "Per-crop detector processing only; ZIP reading, image decoding, model training, and output writing excluded.",
-    "training_scope": "HOG-SVM trained on original full-board detector images from source aliases D03 and D04 only; empty-template baseline used D02 empty-board reference."
+    "timing_boundary": "Per-crop detector processing only; ZIP reading, image decoding, model training and output writing excluded.",
+    "training_scope": "Empty-template baseline uses separate D02 empty-board image."
   },
   "rtdetr_r50vd": {
     "status": "Not Tested",
@@ -49,8 +49,8 @@
     "completed": 0,
     "scored": 0,
     "errors": 0,
-    "reason": "The current runtime could not install Transformers because the package index was unreachable (DNS/network unavailable). No model weights were downloaded; no inference score or latency is claimed.",
+    "reason": "Transformers installation failed because the package index could not be resolved (DNS/network unavailable). No weights were downloaded and no inference metrics were fabricated.",
     "recovery_action": "Run scripts/week5_run_rtdetr.py in an internet-enabled local or approved Colab runtime using the same ten-item JSON and private ZIP.",
-    "documentary_evidence": "https://huggingface.co/PekingU/rtdetr_r50vd (Apache-2.0 model card; local Transformers object-detection pipeline)."
+    "documentary_evidence": "https://huggingface.co/PekingU/rtdetr_r50vd"
   }
 }
