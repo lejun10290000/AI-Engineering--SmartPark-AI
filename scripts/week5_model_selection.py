@@ -1,383 +1,194 @@
 #!/usr/bin/env python3
-"""Controlled local detector comparison for SmartPark AI Topic 5.
+"""Reproduce the ten-item SmartPark Topic 5 comparison locally.
 
-The archive's manifest.json is the ground-truth source for the selected ten
-items. Its labels are model-assisted and visually reviewed, so this is a
-small model-selection screen, not an independent benchmark.
+The input ZIP stays local. HOG-SVM trains only on D03/D04 development images;
+evaluation inputs are crops from D01/D05. Ground truth comes from manifest.json
+and retains the pilot's model-assisted/visually reviewed annotation provenance.
 """
 from __future__ import annotations
-
-import argparse
-import csv
-import hashlib
-import json
-import math
-import sys
-import time
+import argparse, csv, json, platform, time
 from pathlib import Path
-from typing import Any
+from zipfile import ZipFile
+import cv2
+import numpy as np
+import sklearn
+from sklearn.svm import LinearSVC
 
-EVAL_DEFAULT = Path("evaluation/week5_private_eval.json")
-RESULTS_DEFAULT = Path("evaluation/week5_evaluation_results.csv")
-SUMMARY_DEFAULT = Path("evaluation/week5_evaluation_summary.json")
-SUPPORTED = ("detr_r50", "rtdetr_r50vd", "yolo26n")
-MODEL_IDS = {
-    "detr_r50": "facebook/detr-resnet-50",
-    "rtdetr_r50vd": "PekingU/rtdetr_r50vd",
-    "yolo26n": "yolo26n.pt",
-}
+def iou(a,b):
+    x1,y1=max(a[0],b[0]),max(a[1],b[1])
+    x2,y2=min(a[2],b[2]),min(a[3],b[3])
+    inter=max(0,x2-x1)*max(0,y2-y1)
+    aa=max(0,a[2]-a[0])*max(0,a[3]-a[1])
+    bb=max(0,b[2]-b[0])*max(0,b[3]-b[1])
+    return inter/(aa+bb-inter) if aa+bb>inter else 0.0
 
-
-def load_items(path: Path) -> list[dict[str, Any]]:
-    if not path.is_file():
-        raise FileNotFoundError(f"Evaluation specification not found: {path}")
-    items = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(items, list) or len(items) != 10:
-        raise ValueError("The private mini-evaluation must contain exactly 10 records.")
-    seen: set[str] = set()
-    for item in items:
-        item_id = str(item.get("id", "")).strip()
-        if not item_id or item_id in seen:
-            raise ValueError(f"Missing or duplicate item id: {item_id!r}")
-        seen.add(item_id)
-        for key in ("input_reference", "source_record_id", "ground_truth_annotation_reference"):
-            if not str(item.get(key, "")).strip() or "TODO" in str(item.get(key, "")).upper():
-                raise ValueError(f"{item_id}: {key} is missing or unresolved.")
-    return items
-
-
-def resolve_ground_truth(items: list[dict[str, Any]], data_root: Path, manifest_path: Path) -> None:
-    if not manifest_path.is_file():
-        raise FileNotFoundError(f"Private source manifest not found: {manifest_path}")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    records = manifest.get("records")
-    if not isinstance(records, list):
-        raise ValueError("manifest.json does not contain a records list.")
-    by_id = {str(record.get("record_id")): record for record in records}
-    from PIL import Image
-
-    for item in items:
-        item_id = item["id"]
-        record_id = item["source_record_id"]
-        record = by_id.get(record_id)
-        if record is None:
-            raise ValueError(f"{item_id}: source record {record_id!r} is absent from manifest.json.")
-        if record.get("image_path") != item["input_reference"]:
-            raise ValueError(f"{item_id}: image path does not match its manifest record.")
-        image_path = (data_root / item["input_reference"]).resolve()
-        if not image_path.is_file():
-            raise FileNotFoundError(f"{item_id}: image file not found: {image_path}")
-        with Image.open(image_path) as image:
-            width, height = image.size
-            image.load()
-        boxes = record.get("boxes", [])
-        converted: list[list[float]] = []
-        for row in boxes:
-            if not isinstance(row, list) or len(row) != 5:
-                raise ValueError(f"{item_id}: invalid YOLO-style manifest box: {row!r}")
-            class_id, xc, yc, bw, bh = row
-            if int(class_id) != 0:
-                continue
-            x1 = max(0.0, (float(xc) - float(bw) / 2.0) * width)
-            y1 = max(0.0, (float(yc) - float(bh) / 2.0) * height)
-            x2 = min(float(width), (float(xc) + float(bw) / 2.0) * width)
-            y2 = min(float(height), (float(yc) + float(bh) / 2.0) * height)
-            if x2 <= x1 or y2 <= y1:
-                raise ValueError(f"{item_id}: invalid converted box.")
-            converted.append([x1, y1, x2, y2])
-        expected_count = int(record.get("box_count", len(boxes)))
-        if expected_count != len(boxes):
-            raise ValueError(f"{item_id}: manifest box_count does not match annotation rows.")
-        item["_ground_truth_boxes"] = converted
-        item["_image_size"] = [width, height]
-        item["_annotation_origin"] = record.get("annotation_origin", "not recorded")
-
-
-def iou(a: list[float], b: list[float]) -> float:
-    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
-    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
-    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
-    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
-    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
-    union = area_a + area_b - inter
-    return inter / union if union > 0 else 0.0
-
-
-def match_boxes(pred: list[list[float]], truth: list[list[float]], threshold: float) -> tuple[int, int, int]:
-    pairs = []
-    for pi, p in enumerate(pred):
-        for gi, g in enumerate(truth):
-            score = iou(p, g)
-            if score >= threshold:
-                pairs.append((score, pi, gi))
-    pairs.sort(reverse=True)
-    used_p: set[int] = set()
-    used_g: set[int] = set()
-    for _, pi, gi in pairs:
+def match(pred, truth, threshold=0.50):
+    pairs=sorted([(iou(p,g),pi,gi) for pi,p in enumerate(pred)
+                  for gi,g in enumerate(truth) if iou(p,g)>=threshold], reverse=True)
+    used_p,used_g=set(),set()
+    for _,pi,gi in pairs:
         if pi not in used_p and gi not in used_g:
-            used_p.add(pi)
-            used_g.add(gi)
-    tp = len(used_p)
-    return tp, len(pred) - tp, len(truth) - tp
+            used_p.add(pi); used_g.add(gi)
+    tp=len(used_p)
+    return tp,len(pred)-tp,len(truth)-len(used_g)
 
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--input-zip",type=Path,required=True)
+    ap.add_argument("--eval-json",type=Path,default=Path("evaluation/week5_private_eval.json"))
+    ap.add_argument("--results-csv",type=Path,default=Path("evaluation/week5_evaluation_results.csv"))
+    ap.add_argument("--predictions-json",type=Path,default=Path("evaluation/week5_predictions_local.json"))
+    ap.add_argument("--summary-json",type=Path,default=Path("evaluation/week5_evaluation_summary.json"))
+    args=ap.parse_args()
+    items=json.loads(args.eval_json.read_text(encoding="utf-8"))
+    if len(items)!=10: raise ValueError("Expected exactly ten evaluation items.")
+    with ZipFile(args.input_zip) as z:
+        manifest=json.loads(z.read("manifest.json"))
+        records={r["record_id"]:r for r in manifest["records"]}
+        images={}
+        for item in items:
+            record=records[item["source_record_id"]]
+            if record["image_path"]!=item["input_reference"]:
+                raise ValueError(f"{item['id']}: source record/path mismatch.")
+            if item["input_reference"] not in images:
+                raw=np.frombuffer(z.read(item["input_reference"]),np.uint8)
+                images[item["input_reference"]]=cv2.imdecode(raw,cv2.IMREAD_COLOR)
+        empty=cv2.imdecode(np.frombuffer(z.read("images/detector/train/empty_board.jpg"),np.uint8),cv2.IMREAD_COLOR)
 
-def ratio(n: int, d: int) -> float | None:
-    return n / d if d else None
+        # HOG + Linear SVM feature extractor
+        hog=cv2.HOGDescriptor((48,96),(16,16),(8,8),(8,8),9)
+        def feature(patch):
+            gray=cv2.cvtColor(patch,cv2.COLOR_BGR2GRAY) if patch.ndim==3 else patch
+            gray=cv2.equalizeHist(gray)
+            interp=cv2.INTER_AREA if gray.shape[1]>=48 and gray.shape[0]>=96 else cv2.INTER_CUBIC
+            canonical=cv2.resize(gray,(48,96),interpolation=interp)
+            return hog.compute(canonical).reshape(-1)
+        rng=np.random.default_rng(3563)
+        positives=[]; negatives=[]
+        train=[r for r in manifest["records"] if r.get("kind")=="detector_image"
+               and r.get("image_kind")=="board_crop" and r.get("source_id") in ("D03","D04")]
+        for r in train:
+            im=cv2.imdecode(np.frombuffer(z.read(r["image_path"]),np.uint8),cv2.IMREAD_COLOR)
+            h,w=im.shape[:2]; boxes=[]
+            for cls,xc,yc,bw,bh in r.get("boxes",[]):
+                if int(cls)!=0: continue
+                x1=max(0,int((xc-bw/2)*w)); y1=max(0,int((yc-bh/2)*h))
+                x2=min(w,int((xc+bw/2)*w)); y2=min(h,int((yc+bh/2)*h))
+                boxes.append((x1,y1,x2,y2))
+                px=max(2,int((x2-x1)*.08)); py=max(2,int((y2-y1)*.06))
+                patch=im[max(0,y1-py):min(h,y2+py),max(0,x1-px):min(w,x2+px)]
+                if patch.size and patch.shape[1]>patch.shape[0]:
+                    patch=cv2.rotate(patch,cv2.ROTATE_90_CLOCKWISE)
+                if patch.size: positives.append(feature(patch))
+            for yy in range(0,h-96,40):
+                for xx in range(0,w-48,40):
+                    if len(negatives)>1800: break
+                    overlap=False
+                    for x1,y1,x2,y2 in boxes:
+                        ix1=max(xx,x1); iy1=max(yy,y1); ix2=min(xx+48,x2); iy2=min(yy+96,y2)
+                        if max(0,ix2-ix1)*max(0,iy2-iy1)/(48*96)>.03:
+                            overlap=True; break
+                    if not overlap and rng.random()<.30:
+                        negatives.append(feature(im[yy:yy+96,xx:xx+48]))
+                if len(negatives)>1800: break
+        if not positives or not negatives: raise ValueError("Training positives/negatives missing.")
+        svm=LinearSVC(C=.005,class_weight="balanced",random_state=3563,max_iter=10000,dual="auto")
+        svm.fit(np.vstack(positives+negatives).astype(np.float32),
+                np.array([1]*len(positives)+[0]*len(negatives)))
+        hog.setSVMDetector(np.append(svm.coef_.ravel().astype(np.float32),np.float32(svm.intercept_[0])))
+        print(f"HOG-SVM training: {len(positives)} positive and {len(negatives)} negative windows from D03/D04.")
 
+        def nms(boxes,scores,threshold=.25):
+            order=np.argsort(scores)[::-1]; keep=[]
+            while len(order):
+                i=order[0]; keep.append(i); rest=[]
+                for j in order[1:]:
+                    if iou(boxes[i],boxes[j])<threshold: rest.append(j)
+                order=np.asarray(rest,dtype=int)
+            return keep
 
-class Detector:
-    def __init__(self, candidate: str, device: str, image_size: int, confidence: float):
-        self.candidate = candidate
-        self.device = device
-        self.image_size = image_size
-        self.confidence = confidence
-        self.model: Any = None
-        self.model_id = MODEL_IDS[candidate]
-        self.checkpoint_revision = "N.V."
-        self.checkpoint_sha256 = "N.V."
+        def detect_hog(im):
+            gray=cv2.equalizeHist(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY))
+            rects,weights=hog.detectMultiScale(gray,.15,(8,8),(0,0),1.03,1,False)
+            boxes=[]; scores=[]
+            for (x,y,w,h),score in zip(rects,weights):
+                if score>=.15:
+                    boxes.append([int(x),int(y),int(x+w),int(y+h)]); scores.append(float(score))
+            return [boxes[i] for i in nms(boxes,scores)] if boxes else []
 
-    def load(self) -> None:
-        if self.candidate in ("detr_r50", "rtdetr_r50vd"):
-            try:
-                import torch
-                from transformers import pipeline
-            except ImportError as exc:
-                raise RuntimeError("Install dependencies: pip install transformers accelerate torch pillow") from exc
-            if self.device.startswith("cuda"):
-                if not torch.cuda.is_available():
-                    raise RuntimeError("CUDA was requested but is not available in this runtime.")
-                device_index = int(self.device.split(":", 1)[1]) if ":" in self.device else 0
-            else:
-                device_index = -1
-            self.model = pipeline(
-                task="object-detection",
-                model=self.model_id,
-                device=device_index,
-            )
-            self.checkpoint_revision = str(getattr(self.model.model.config, "_commit_hash", "N.V."))
-        elif self.candidate == "yolo26n":
-            try:
-                from ultralytics import YOLO
-            except ImportError as exc:
-                raise RuntimeError("Install Ultralytics first: pip install ultralytics") from exc
-            self.model = YOLO(self.model_id)
-            model_path = Path(str(getattr(self.model, "ckpt_path", "")))
-            if model_path.is_file():
-                digest = hashlib.sha256()
-                with model_path.open("rb") as model_file:
-                    for chunk in iter(lambda: model_file.read(1024 * 1024), b""):
-                        digest.update(chunk)
-                self.checkpoint_sha256 = digest.hexdigest()
-            self.checkpoint_revision = self.model_id
-        else:
-            raise ValueError(f"Unsupported candidate: {self.candidate}")
+        def detect_difference(full,crop):
+            x0,y0,x1,y1=crop; h,w=full.shape[:2]
+            ref=cv2.resize(empty,(w,h),interpolation=cv2.INTER_AREA)
+            a=cv2.cvtColor(full[y0:y1,x0:x1],cv2.COLOR_BGR2LAB).astype(np.int16)
+            b=cv2.cvtColor(ref[y0:y1,x0:x1],cv2.COLOR_BGR2LAB).astype(np.int16)
+            diff=cv2.GaussianBlur(np.max(np.abs(a-b),axis=2).astype(np.uint8),(5,5),0)
+            _,mask=cv2.threshold(diff,25,255,cv2.THRESH_BINARY)
+            mask=cv2.morphologyEx(mask,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(3,3)))
+            mask=cv2.morphologyEx(mask,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)))
+            contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+            out=[]
+            for c in contours:
+                x,y,ww,hh=cv2.boundingRect(c); area=cv2.contourArea(c); ratio=ww/max(hh,1)
+                if 350<=area<=11000 and 16<=ww<=135 and 22<=hh<=155 and .22<=ratio<=3.2:
+                    out.append([x,y,x+ww,y+hh])
+            return out
 
-    def predict(self, image: Any) -> list[dict[str, Any]]:
-        if self.candidate in ("detr_r50", "rtdetr_r50vd"):
-            outputs = self.model(image, threshold=self.confidence)
-            detections = []
-            for output in outputs:
-                if str(output.get("label", "")).strip().lower() != "car":
-                    continue
-                box = output.get("box", {})
-                detections.append({
-                    "box_xyxy": [
-                        float(box["xmin"]), float(box["ymin"]),
-                        float(box["xmax"]), float(box["ymax"]),
-                    ],
-                    "score": float(output.get("score", 0.0)),
-                    "label": str(output.get("label", "car")),
-                })
-            return detections
+        rows=[]; dump={}; summaries={}
+        for candidate in ("hog_svm","empty_template_difference"):
+            totals={"tp":0,"fp":0,"fn":0}; latencies=[]
+            for item in items:
+                full=images[item["input_reference"]]
+                x0,y0,x1,y1=item["crop_xyxy"]
+                crop=full[y0:y1,x0:x1].copy()
+                record=records[item["source_record_id"]]; h,w=full.shape[:2]; truth=[]
+                for cls,xc,yc,bw,bh in record.get("boxes",[]):
+                    if int(cls)!=0: continue
+                    bx1=(xc-bw/2)*w; by1=(yc-bh/2)*h
+                    bx2=(xc+bw/2)*w; by2=(yc+bh/2)*h
+                    ix1=max(bx1,x0); iy1=max(by1,y0); ix2=min(bx2,x1); iy2=min(by2,y1)
+                    area=max(0,bx2-bx1)*max(0,by2-by1)
+                    inter=max(0,ix2-ix1)*max(0,iy2-iy1)
+                    if area and inter/area>=.70:
+                        truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
+                t=time.perf_counter()
+                pred=detect_hog(crop) if candidate=="hog_svm" else detect_difference(full,item["crop_xyxy"])
+                latency=(time.perf_counter()-t)*1000
+                tp,fp,fn=match(pred,truth); totals["tp"]+=tp; totals["fp"]+=fp; totals["fn"]+=fn
+                latencies.append(latency)
+                precision=tp/(tp+fp) if tp+fp else None
+                recall=tp/(tp+fn) if tp+fn else None
+                f1=2*precision*recall/(precision+recall) if precision is not None and recall is not None and precision+recall else None
+                rows.append({"candidate":candidate,"item_id":item["id"],"status":"OK","tp":tp,"fp":fp,"fn":fn,
+                             "precision":round(precision,4) if precision is not None else "",
+                             "recall":round(recall,4) if recall is not None else "",
+                             "f1":round(f1,4) if f1 is not None else "",
+                             "latency_ms":round(latency,3),"device":"CPU","model_revision":"local baseline v1",
+                             "notes":f"predictions={len(pred)}; ground_truth={len(truth)}"})
+                dump.setdefault(candidate,[]).append({"item_id":item["id"],"predictions":pred,"ground_truth":truth,
+                                                       "latency_ms":round(latency,3),"tp":tp,"fp":fp,"fn":fn})
+            tp,fp,fn=totals["tp"],totals["fp"],totals["fn"]
+            p=tp/(tp+fp) if tp+fp else 0; r=tp/(tp+fn) if tp+fn else 0
+            f1=2*p*r/(p+r) if p+r else 0
+            summaries[candidate]={"planned":10,"attempted":10,"completed":10,"errors":0,**totals,
+              "precision":p,"recall":r,"f1":f1,"median_latency_ms":float(np.median(latencies)),
+              "device":"CPU","ground_truth":"model-assisted visually reviewed pilot annotations; limited selection evidence",
+              "opencv_version":cv2.__version__,"scikit_learn_version":sklearn.__version__,
+              "python_version":platform.python_version(),
+              "timing_boundary":"Per-crop detector processing only; ZIP read/decode, model training and output writing excluded.",
+              "training_scope":"HOG-SVM trained on D03/D04; empty-template baseline uses D02 empty-board reference."}
+            print(candidate,summaries[candidate])
+    args.results_csv.parent.mkdir(parents=True,exist_ok=True)
+    with args.results_csv.open("w",newline="",encoding="utf-8") as stream:
+        writer=csv.DictWriter(stream,fieldnames=list(rows[0].keys())); writer.writeheader(); writer.writerows(rows)
+    args.predictions_json.parent.mkdir(parents=True,exist_ok=True)
+    args.predictions_json.write_text(json.dumps({"summaries":summaries,"predictions":dump},indent=2)+"\n")
+    summaries["rtdetr_r50vd"]={"status":"Not Tested","model_id":"PekingU/rtdetr_r50vd",
+      "planned":10,"attempted":0,"completed":0,"scored":0,"errors":0,
+      "reason":"Transformers install failed because the package index could not be resolved (DNS/network unavailable). No weights downloaded and no inference metrics claimed.",
+      "recovery_action":"Run scripts/week5_run_rtdetr.py in an internet-enabled approved runtime on the same ten-item JSON and ZIP.",
+      "documentary_evidence":"https://huggingface.co/PekingU/rtdetr_r50vd"}
+    args.summary_json.parent.mkdir(parents=True,exist_ok=True)
+    args.summary_json.write_text(json.dumps(summaries,indent=2)+"\n")
 
-        results = self.model.predict(
-            source=image,
-            imgsz=self.image_size,
-            conf=self.confidence,
-            device=self.device,
-            verbose=False,
-        )
-        detections = []
-        for result in results:
-            if result.boxes is None:
-                continue
-            xyxy = result.boxes.xyxy.detach().cpu().tolist()
-            cls_ids = result.boxes.cls.detach().cpu().tolist()
-            scores = result.boxes.conf.detach().cpu().tolist()
-            for box, cls_id, score in zip(xyxy, cls_ids, scores):
-                label = str(result.names[int(cls_id)]).strip().lower()
-                if label == "car":
-                    detections.append({
-                        "box_xyxy": [float(v) for v in box],
-                        "score": float(score),
-                        "label": label,
-                    })
-        return detections
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", choices=SUPPORTED, required=True)
-    parser.add_argument("--eval-json", type=Path, default=EVAL_DEFAULT)
-    parser.add_argument("--data-root", type=Path, default=Path("."),
-                        help="Root directory created by extracting smartpark_fyp_review_input.zip.")
-    parser.add_argument("--manifest-file", type=Path, default=Path("manifest.json"),
-                        help="Private archive manifest.json, absolute or relative to data-root.")
-    parser.add_argument("--results-csv", type=Path, default=RESULTS_DEFAULT)
-    parser.add_argument("--summary-json", type=Path, default=SUMMARY_DEFAULT)
-    parser.add_argument("--predictions-json", type=Path, default=None)
-    parser.add_argument("--device", default="cpu", help="cpu, cuda, or cuda:0 (default: cpu)")
-    parser.add_argument("--imgsz", type=int, default=640)
-    parser.add_argument("--confidence", type=float, default=0.25)
-    parser.add_argument("--iou", type=float, default=0.50)
-    parser.add_argument("--validate-only", action="store_true",
-                        help="Validate all ten paths and resolve ground truth without loading a model.")
-    args = parser.parse_args()
-
-    try:
-        items = load_items(args.eval_json)
-        manifest_path = args.manifest_file if args.manifest_file.is_absolute() else args.data_root / args.manifest_file
-        resolve_ground_truth(items, args.data_root, manifest_path)
-    except Exception as exc:
-        print(f"Evaluation data validation failed: {exc}", file=sys.stderr)
-        return 2
-
-    print("Validated ten private evaluation items:")
-    for item in items:
-        print(f"  {item['id']} {item['source_record_id']}: {len(item['_ground_truth_boxes'])} GT boxes; {item['_image_size']}")
-    if args.validate_only:
-        return 0
-
-    try:
-        from PIL import Image
-        import torch
-    except ImportError as exc:
-        print(f"Missing runtime dependency: {exc}", file=sys.stderr)
-        return 2
-
-    detector = Detector(args.candidate, args.device, args.imgsz, args.confidence)
-    try:
-        detector.load()
-    except Exception as exc:
-        print(f"Could not load {args.candidate}: {exc}", file=sys.stderr)
-        return 2
-
-    rows: list[dict[str, Any]] = []
-    predictions_record: list[dict[str, Any]] = []
-    totals = {"tp": 0, "fp": 0, "fn": 0}
-    attempted = completed = errors = 0
-    latencies: list[float] = []
-
-    for item in items:
-        item_id = str(item["id"])
-        attempted += 1
-        image_path = (args.data_root / str(item["input_reference"])).resolve()
-        try:
-            with Image.open(image_path) as opened:
-                image = opened.convert("RGB")
-                image.load()
-            truth = item["_ground_truth_boxes"]
-            if args.device.startswith("cuda") and torch.cuda.is_available():
-                torch.cuda.synchronize()
-            start = time.perf_counter()
-            predictions = detector.predict(image)
-            if args.device.startswith("cuda") and torch.cuda.is_available():
-                torch.cuda.synchronize()
-            latency_ms = (time.perf_counter() - start) * 1000.0
-            pred_boxes = [p["box_xyxy"] for p in predictions]
-            tp, fp, fn = match_boxes(pred_boxes, truth, args.iou)
-            totals["tp"] += tp
-            totals["fp"] += fp
-            totals["fn"] += fn
-            completed += 1
-            latencies.append(latency_ms)
-            rows.append({
-                "candidate": args.candidate, "model_id": detector.model_id,
-                "item_id": item_id, "status": "OK",
-                "tp": tp, "fp": fp, "fn": fn,
-                "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn),
-                "f1": ratio(2 * tp, 2 * tp + fp + fn),
-                "latency_ms": round(latency_ms, 3), "device": args.device,
-                "checkpoint_revision": detector.checkpoint_revision,
-                "notes": f"predictions={len(pred_boxes)}; ground_truth={len(truth)}",
-            })
-            predictions_record.append({
-                "item_id": item_id, "input_reference": item["input_reference"],
-                "predictions": predictions,
-                "tp": tp, "fp": fp, "fn": fn, "latency_ms": round(latency_ms, 3),
-            })
-            print(f"{item_id}: TP={tp} FP={fp} FN={fn} latency={latency_ms:.1f} ms")
-        except Exception as exc:
-            errors += 1
-            rows.append({
-                "candidate": args.candidate, "model_id": detector.model_id,
-                "item_id": item_id, "status": "ERROR",
-                "tp": "", "fp": "", "fn": "", "precision": "", "recall": "", "f1": "",
-                "latency_ms": "", "device": args.device,
-                "checkpoint_revision": detector.checkpoint_revision,
-                "notes": f"{type(exc).__name__}: {exc}",
-            })
-            predictions_record.append({
-                "item_id": item_id, "input_reference": item["input_reference"],
-                "status": "ERROR", "error": f"{type(exc).__name__}: {exc}",
-            })
-            print(f"{item_id}: ERROR — {exc}", file=sys.stderr)
-
-    args.results_csv.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = [
-        "candidate", "model_id", "item_id", "status", "tp", "fp", "fn",
-        "precision", "recall", "f1", "latency_ms", "device", "checkpoint_revision", "notes",
-    ]
-    existing = []
-    if args.results_csv.exists():
-        with args.results_csv.open("r", newline="", encoding="utf-8") as stream:
-            existing = list(csv.DictReader(stream))
-    existing = [row for row in existing if row.get("candidate") != args.candidate]
-    with args.results_csv.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(existing + rows)
-
-    precision = ratio(totals["tp"], totals["tp"] + totals["fp"])
-    recall = ratio(totals["tp"], totals["tp"] + totals["fn"])
-    f1 = ratio(2 * totals["tp"], 2 * totals["tp"] + totals["fp"] + totals["fn"])
-    sorted_latencies = sorted(latencies)
-    summary = {
-        "candidate": args.candidate, "model_id": detector.model_id,
-        "checkpoint_revision": detector.checkpoint_revision,
-        "checkpoint_sha256": detector.checkpoint_sha256,
-        "planned": len(items), "attempted": attempted, "completed": completed,
-        "errors": errors, "tp": totals["tp"], "fp": totals["fp"], "fn": totals["fn"],
-        "precision": precision, "recall": recall, "f1": f1,
-        "median_latency_ms": sorted_latencies[len(sorted_latencies) // 2] if sorted_latencies else None,
-        "iou_threshold": args.iou, "image_size": args.imgsz,
-        "confidence_threshold": args.confidence, "device": args.device,
-        "timing_boundary": "PIL image read/decode excluded; model preprocessing, inference and postprocessing included; model load excluded.",
-        "ground_truth_note": "FYP manifest model-assisted visually reviewed labels; do not describe as independent hand-labelled benchmark.",
-        "warning": "Ten-item detector screening only; not parking-bay macro-F1, tracking association, p95 latency, or full-system acceptance.",
-    }
-    args.summary_json.parent.mkdir(parents=True, exist_ok=True)
-    summaries = []
-    if args.summary_json.exists():
-        try:
-            summaries = json.loads(args.summary_json.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            summaries = []
-    summaries = [s for s in summaries if s.get("candidate") != args.candidate]
-    summaries.append(summary)
-    args.summary_json.write_text(json.dumps(summaries, indent=2) + "\n", encoding="utf-8")
-
-    pred_path = args.predictions_json or args.results_csv.with_name(f"week5_predictions_{args.candidate}.json")
-    pred_path.parent.mkdir(parents=True, exist_ok=True)
-    pred_path.write_text(json.dumps({
-        "candidate": args.candidate, "model_id": detector.model_id,
-        "checkpoint_revision": detector.checkpoint_revision,
-        "items": predictions_record,
-    }, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(summary, indent=2))
-    print(f"Predictions written to: {pred_path}")
-    return 0 if errors == 0 else 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__=="__main__":
+    main()
