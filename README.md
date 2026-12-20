@@ -114,14 +114,17 @@ The FYP image hand-off is ready for offline SmartPark prototype development and 
 
 ## Week 5 — Model Selection (Topic 5)
 
-**Decision status: HOLD for final model acceptance; HOG-SVM is the provisional development baseline.** Two local baselines were run on the same ten-item detector evaluation. HOG + Linear SVM achieved precision/recall/F1 = **0.490/0.490/0.490** (median **110.70 ms per crop**); empty-board reference difference achieved **0.319/0.294/0.306** (median **20.89 ms per crop**). Scores are agreement with model-assisted, visually reviewed pilot annotations, not an independent benchmark or Topic 2 parking-bay occupancy macro-F1.
+**Decision: PROVISIONAL — HOG + Linear SVM is the preferred development baseline; final model/system acceptance remains HOLD.** Two trained local HOG classifiers were tested on the same 10 crops: HOG-SVM achieved precision/recall/F1 of **0.490/0.490/0.490**; HOG-Random Forest achieved **1.000/0.412/0.583**. SVM was faster (median 86.95 ms/crop versus 671.93 ms/crop), while Random Forest had higher precision/F1 but missed more labelled cars. Both completed 10/10 with zero execution errors.
+
+The labels are model-assisted, visually reviewed pilot annotations, not independent ground truth. The ten crops are derived from five source frames across D01/D05. These are vehicle-detection results, not parking-bay occupancy macro-F1 or tracking results.
 
 - [Model Selection Decision Record](docs/week5_model_selection_decision_record.md)
 - [10-item evaluation specification](evaluation/week5_private_eval.json)
-- [Per-item results](evaluation/week5_evaluation_results.csv) and [aggregate summary](evaluation/week5_evaluation_summary.json)
-- [Reproducible HOG-SVM / empty-template runner](scripts/week5_model_selection.py)
-- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** in this environment because the package/model download was blocked by DNS/network access
-- [Colab/local notebook](notebooks/week5_model_selection.ipynb)
-- [Reproduction guide](notebooks/week5_model_selection.md)
+- [Source lineage / SHA-256 evidence](evaluation/week5_source_lineage.json)
+- [Per-item execution results](evaluation/week5_evaluation_results.csv) and [aggregate summary](evaluation/week5_evaluation_summary.json)
+- [HOG-SVM / Random Forest runner](scripts/week5_model_selection.py)
+- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** because package-index DNS access failed
+- [Colab/local notebook](notebooks/week5_model_selection.ipynb) and [reproduction guide](notebooks/week5_model_selection.md)
+- [RT-DETR access attempt and recovery plan](docs/week5_access_attempt.md)
 
-The private input ZIP and raw images are not committed. The ten items are crops from five underlying frames across D01 and D05, and retain model-assisted/visually reviewed label provenance. Occupancy, tracking, false-vacant, reliability, full-system latency and privacy-retention checks remain necessary before SmartPark AI can be accepted as a complete system.
+The private archive and raw images are not committed. Full TCO, target-laptop latency, independent occupancy labels, tracking, false-vacant checks, reliability and privacy-retention tests remain outstanding.
