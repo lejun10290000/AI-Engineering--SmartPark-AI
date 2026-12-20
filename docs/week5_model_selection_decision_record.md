@@ -1,10 +1,10 @@
 # SmartPark AI — Model Selection Decision Record (MSDR)
 
-**Version:** 0.2 (provisional draft)  
+**Version:** 1.0  
 **Prepared:** 20 December 2026  
 **Owner:** Chua Le Jun  
 **Project:** SmartPark AI — Computer Vision-Based Parking Occupancy Detection and Vehicle Tracking  
-**Decision status:** **PROVISIONAL — evaluation dataset and controlled runs still required**
+**Decision status:** **HOLD for final model acceptance; HOG-SVM is the provisional development baseline**
 
 > This record is specific to the existing SmartPark AI repository. It reuses Topics 2–4 evidence and does not copy the illustrative EduAdvisor results. No model scores, timings or costs are claimed until they are measured on the same private 10-item evaluation set.
 
@@ -52,144 +52,165 @@ For Topic 5, the model-level task is **vehicle/object detection on images from t
 
 | Path | SmartPark AI judgement | Rationale |
 |---|---|---|
-| Build | Defer. | Training a detector from scratch is not justified by the small, project-specific pilot set and would require more independently labelled data and compute. |
-| Buy / consume | Not selected for the current prototype. | The architecture does not require a hosted API. Local inference better fits the existing offline-development gate and avoids sending camera frames to a third-party endpoint. |
-| Adopt | **Preferred path for Topic 5 comparison.** | Start with existing pretrained object detectors, unchanged weights, running locally. Compare eligible candidates on the same permitted private image set. |
-| Adapt | Defer. | Fine-tuning is only justified after a repeatable detection gap is shown against a valid baseline and a governed training/validation split exists. No fine-tuning is required by this lab. |
+| Build | **Build and test a small HOG + Linear SVM detector as a local baseline.** | It can use the current project-labelled car crops and runs locally without a hosted endpoint. |
+| Buy / consume | Not selected. | A hosted API is not required by the Topic 2 architecture and is unnecessary for the current offline-development gate. |
+| Adopt | **Retain RT-DETR R50vd as a documented pretrained alternative.** | The official model card identifies object detection and Apache-2.0. It was not executed in this runtime; no score is claimed. |
+| Adapt | Defer. | Fine-tuning is not justified until independent labels, a session-separated training/validation split and a stronger baseline exist. |
 
-The least complex defensible path is local adoption of an existing detector. The detector does not solve tracking or safe guidance by itself.
+A second, non-learning candidate uses empty-board reference difference and contour filtering. It is a fixed-scene baseline rather than a general object detector.
 
 ## 3. Candidate evidence and inventory
 
-Candidates below are genuine object-detection models suitable for a documentary comparison. Candidate A and B have official model documentation and identified local inference routes. The exact checkpoint files, package/runtime versions, local resource availability and applicable model-use conditions must be recorded at execution time.
-
-| Candidate | Exact model ID / checkpoint | Developer and task | Access path | Licence / use condition | Evidence and checked date | Test status |
-|---|---|---|---|---|---|---|
-| A | `yolo26n.pt` (YOLO26 nano detection) | Ultralytics; object detection, pretrained on COCO | Local inference through `ultralytics` Python package | AGPL-3.0 or Enterprise terms. For this public coursework repository, check that intended project/source distribution complies with AGPL-3.0; do not assume a proprietary deployment right. | Official YOLO26 docs: https://docs.ultralytics.com/models/yolo26 ; detection guide: https://docs.ultralytics.com/tasks/detect ; checked 20 Dec 2026. | Documentary candidate; execution pending. |
-| B | `PekingU/rtdetr_r50vd` | Peking University; RT-DETR object detection | Local inference using Hugging Face Transformers | Model card identifies Apache-2.0. Verify dependencies and any dataset/weight notices before reuse. | Official model card: https://huggingface.co/PekingU/rtdetr_r50vd ; checked 20 Dec 2026. | Documentary candidate; execution pending. |
-| C | `yolo11n.pt` (YOLO11 nano detection) | Ultralytics; object detection | Local inference through `ultralytics` Python package | AGPL-3.0 or Enterprise terms; same source-disclosure consideration as Candidate A. | Official YOLO11 docs: https://docs.ultralytics.com/models/yolo11 ; checked 20 Dec 2026. | Documentary candidate; execution pending. |
-
-Candidate A and C are from the same vendor and package family, so their comparison is a model-version/scale comparison rather than an independent-provider comparison. Candidate B provides a different architecture/provider. All three are relevant to vehicle detection, but generic COCO pretraining does not prove good detection of miniature toy vehicles, roof markers or the project's camera view. Confirm that the COCO label mapping includes the intended vehicle class (e.g., car) and document any class mismatch.
+| Candidate | Exact method / model | Access path | Licence / evidence | Test status |
+|---|---|---|---|---|
+| A | HOG features + sklearn.svm.LinearSVC | Local CPU inference using OpenCV HOG and scikit-learn | OpenCV 4.13.0: Apache-2.0; scikit-learn: BSD-3-Clause. Training source aliases D03/D04 only. | **Tested: 10/10 items** |
+| B | Empty-board reference difference + contour filtering | Local CPU image processing; D02 empty-board image used as background reference | OpenCV 4.13.0: Apache-2.0. | **Tested: 10/10 items** |
+| C | PekingU/rtdetr_r50vd (RT-DETR R50vd) | Local Transformers inference | Official [Hugging Face model card](https://huggingface.co/PekingU/rtdetr_r50vd) identifies object detection and Apache-2.0. | **Not Tested** — package/model download blocked by DNS/network access in the current runtime. |
 
 ### Seven engineering axes
 
-| Axis | A — YOLO26n | B — RT-DETR R50vd | C — YOLO11n |
+| Axis | A — HOG + Linear SVM | B — Empty-template difference | C — RT-DETR R50vd |
 |---|---|---|---|
-| Data privacy / provider handling | Local inference keeps frames on the chosen runtime; privacy still depends on storage/runtime controls. | Same: local inference; image handling remains the project owner's responsibility. | Same as A. |
-| Lineage / transparency / licence | Official model docs and AGPL-3.0 / Enterprise licensing route identified. Verify exact checkpoint/revision and compliance. | Public model card and Apache-2.0 identifier; verify full model card, weights revision and dependencies. | Official model docs and AGPL-3.0 / Enterprise licensing route identified. Verify exact checkpoint/revision and compliance. |
-| Performance evidence | Vendor reports family-level benchmarks on specified hardware; those are not comparable to this miniature dataset or the user's laptop. Measure locally. | Model card contains model/evaluation details; hardware/dataset differs from this task. Measure locally. | Vendor documentation provides model/benchmark information; not a substitute for this local test. |
-| Functionality required by architecture | Detection boxes/classes/confidence; no complete parking logic or persistent application tracking. | Detection boxes/classes/scores; tracking and bay logic remain separate. | Detection boxes/classes/confidence; no complete parking logic or persistent application tracking. |
-| Control / deployment flexibility | Local CPU/GPU and documented export routes; package/runtime choices affect reproducibility. | Local Transformers/PyTorch loading; more control over preprocessing and inference. | Local CPU/GPU and documented export routes. |
-| Cost / TCO evidence | No hosted per-call fee in local inference; record compute device, runtime, setup and maintenance. Current local TCO is N.V. | Same local-cost accounting; model size and hardware use must be measured. TCO is N.V. | Same local-cost accounting; TCO is N.V. |
-| Engineering / operational effort | Familiar integrated Ultralytics API; install, weights download, class mapping and local benchmark still required. | Transformers/PyTorch setup and preprocessing; likely more configuration than a single Ultralytics call. Measure setup and inference separately. | Familiar Ultralytics API; same operational family as A. |
-
-**N.V.** means not verified. No vendor benchmark is used as a measured SmartPark score. Record exact package versions, checkpoint revision/hash, device, image size, precision, confidence threshold, preprocessing and date in the runner output.
+| Data privacy / provider handling | Local CPU training and inference; private images stay local. | Local image comparison; private images stay local. | Intended local inference; no hosted API needed. Not executed here. |
+| Lineage / transparency / licence | Training inputs trace to D03/D04 and their model-assisted annotations. OpenCV Apache-2.0; scikit-learn BSD-3-Clause. | Reference image traces to D02. OpenCV Apache-2.0. | Public model card and Apache-2.0 identified; exact downloaded revision not captured because weights were not obtained. |
+| Performance evidence | Measured: precision 0.490, recall 0.490, F1 0.490; median 91.40 ms/crop. | Measured: precision 0.319, recall 0.294, F1 0.306; median 21.29 ms/crop. | No SmartPark private-set result; public COCO benchmarks are not comparable. |
+| Functionality required by architecture | Produces vehicle boxes; parking logic and tracking remain separate. | Produces foreground contour boxes for a fixed view; no persistent tracking. | General detection boxes; tracking and parking logic remain separate. |
+| Control / deployment flexibility | Fully local and configurable, but limited by window size, training examples and thresholds. | Fully local and fast, but depends on a stable empty-scene reference. | Local CPU/GPU route; higher dependency and checkpoint footprint. |
+| Cost / TCO evidence | No hosted-call cost; full setup, annotation and maintenance costs N.V. | No hosted-call cost; reference capture/maintenance cost N.V. | No hosted-call cost for local inference; download/runtime cost not measured. |
+| Engineering / operational effort | Moderate: labelled crops, negative windows, training and NMS settings. | Low setup but sensitive to camera, lighting and background changes. | Higher setup: Transformers/PyTorch, model download, class mapping and resource checks. |
 
 ## 4. Hard constraints and pre-evaluation filter
 
-Hard constraints are derived from the existing project requirements and Topic 4 governance boundary. A measurement target is **Pending evaluation**, not a pre-evaluation pass.
-
 | ID | Constraint | Evidence / threshold | Verification stage |
 |---|---|---|---|
-| H1 — RAI3 / Topic 4 gate | The input must be within the approved offline miniature-project scope and stay on an authorised local runtime; do not upload private footage to an unapproved hosted endpoint. | Topic 4 GO for offline development/replay; local execution path. | Before evaluation |
-| H2 — FR1 / O1 | The candidate must perform image object detection and output vehicle-relevant boxes/classes/scores. | Official model docs/model card and valid checkpoint. | Before evaluation |
-| H3 — licence / access | Model weights and code must be accessible under an identified applicable licence and terms acceptable for this public coursework repository. | Verify actual model/repo licence and dependencies. | Before evaluation |
-| H4 — NFR2 | Occupancy quality threshold ≥0.90 macro-F1. | Requires downstream bay logic and independently labelled bay ground truth; pending. | During evaluation |
-| H5 — NFR1 | p95 frame-to-result latency ≤2.0 seconds. | Measure on same local machine, same input size and timing boundary; pending. | During evaluation |
-| S1 — NFR3 | Prefer higher tracking association accuracy (target ≥90%). | Evaluate separately with a fixed tracker and manually annotated clips. | During evaluation |
-| S2 — engineering effort / TCO | Prefer lower setup and operational effort without violating the hard constraints. | Record installation, runtime, hardware and maintenance assumptions. | Before/during evaluation |
+| H1 — RAI3 / Topic 4 gate | Approved miniature-parking input and authorised local runtime; no unapproved external upload. | Topic 4 GO for offline development/replay; A/B ran locally. | Before evaluation |
+| H2 — FR1 | Image-based vehicle detection or suitable vehicle proposal capability. | Verified by implementation and ten-item execution for A/B; C capability documented in model card. | Before evaluation |
+| H3 — licence / access | Code/weights have an identified permitted-use route. | A: Apache-2.0 + BSD-3-Clause libraries; B: Apache-2.0 library; C: Apache-2.0 model card. | Before evaluation |
+| H4 — NFR2 / RAI1 | Bay occupancy macro-F1 >= 0.90 and zero false-vacant events. | **Pending** — the mini test measures vehicle boxes, not parking-bay classification. | During system evaluation |
+| H5 — NFR1 | Full frame-to-result p95 latency <= 2.0 seconds over at least 100 frames. | **Pending** — current timings cover per-crop detector processing only. | During system evaluation |
+| S1 — NFR3 | Prefer higher track association (target >= 90%). | Requires a fixed tracker and annotated clips. | During evaluation |
+| S2 — operational effort / TCO | Prefer simpler local operation and lower compute/maintenance burden. | Record setup, runtime, hardware and maintenance assumptions. | Before / during evaluation |
 
-### Pre-evaluation outcome
+### 4.1 Pre-evaluation outcome
 
-| Candidate | H1: authorised local handling | H2: detection capability | H3: licence/access check | Outcome before testing | Reason / next action |
-|---|---|---|---|---|---|
-| A — YOLO26n | PASS for documented local route; confirm runtime is local | PASS, documented detection model | CONDITIONAL: AGPL-3.0/source-disclosure terms must be reviewed | **Eligible with licence condition** | Verify public-source compliance, exact checkpoint and local runtime before execution. |
-| B — RT-DETR R50vd | PASS for documented local route; confirm runtime is local | PASS, model card identifies object detection | PASS provisionally: model card identifies Apache-2.0; verify dependencies and revision | **Eligible, subject to dependency check** | Verify model card/dependencies and install checkpoint locally. |
-| C — YOLO11n | PASS for documented local route; confirm runtime is local | PASS, documented detection model | CONDITIONAL: AGPL-3.0/source-disclosure terms must be reviewed | **Eligible with licence condition** | Same licence review as A; verify exact checkpoint and local runtime. |
-
-No candidate is marked as having passed performance thresholds before the mini evaluation. If the licence/access conditions cannot be verified, do not execute that candidate; record the actual blocker and seek a compliant alternative. The public repository's visibility alone does not establish licence compliance.
+| Candidate | H1: local handling | H2: capability | H3: licence/access | Outcome |
+|---|---|---|---|---|
+| A — HOG + Linear SVM | PASS | PASS | PASS, retain library notices | **Eligible and tested** |
+| B — Empty-template difference | PASS | PASS as a fixed-scene proposal baseline | PASS, retain OpenCV notice | **Eligible and tested** |
+| C — RT-DETR R50vd | PASS for intended local route | PASS by model-card description | PASS provisionally; Apache-2.0 | **Documentarily eligible; Not Tested due to access blocker** |
 
 ## 5. Private mini-evaluation specification
 
-### Evaluation question
+### 5.1 Evaluation question
 
-Among the eligible local pretrained detectors, which candidate provides the most useful vehicle detections on the authorised miniature-parking images under the same conditions, without exceeding the Topic 2 latency target?
+Which local candidate produces more useful car bounding-box detections on the miniature-parking crops under the same ten inputs and IoU scoring rule?
 
-### Dataset and ground-truth control
+### 5.2 Ten-item set and coverage
 
-- Create `evaluation/week5_private_eval.json` with exactly 10 unique items.
-- Use approved image references from an authorised capture split. Keep private image bytes and source mapping outside GitHub if they contain incidental people or restricted footage.
-- Manually inspect and label the car bounding boxes in the selected 10 images before running either candidate. Record the annotation file/version and annotator/date. Do not use the existing prototype telemetry as independent ground truth.
-- Include normal, small/distant, partial-occlusion, crowded/overlapping, empty/negative and challenging lighting/obstruction cases where available.
-- Split by whole recording/session, not adjacent frames. If there is no independent held-out session, label the evaluation as practice-only and do not claim generalisation.
-- Same static images, label mapping, image dimensions/preprocessing policy and scoring method for every candidate.
-- Candidate outputs are boxes, class labels and confidence scores. Use IoU ≥ 0.50 and one-to-one matching to compute precision, recall and F1 for the vehicle class. The project's NFR2 macro-F1 applies to downstream occupied/vacant bay classification, not raw object detection; therefore report detector F1 separately and do not equate the two.
-- Record latency per item on the same local machine, with model loading excluded and image preprocessing/inference/postprocessing boundary stated. Report median and p95 where meaningful; 10 items are too few for a robust latency-tail claim, so the formal NFR1 test still needs at least 100 frames.
+The ten entries in evaluation/week5_private_eval.json reference private ZIP members and crop coordinates. Raw images are not committed to GitHub.
 
-### Coverage plan for the 10 items
+| IDs | Source | Crop / scenario | Reference cars |
+|---|---|---|---:|
+| E01-E02 | D05 parking_00_00000.jpg | Left and right halves of ordinary board view | 12 combined |
+| E03-E04 | D05 parking_01_30000.jpg | Left and right halves; changed positions | 12 combined |
+| E05-E06 | D05 parking_02_37400.jpg | Left and right halves; varied positions | 12 combined |
+| E07-E08 | D01 older_00_00000.jpg | Left and right halves; denser layout | 15 combined |
+| E09-E10 | D01 older_01_31500.jpg | Two negative road-region crops; no target cars | 0 |
 
-| IDs | Category / difficulty | Required coverage |
-|---|---|---|
-| E01–E02 | Ordinary single-vehicle | Clearly visible toy car, different positions or orientations. |
-| E03–E04 | Small / distant vehicle | Reduced apparent vehicle size or farther bay position. |
-| E05–E06 | Occlusion / overlap | Partly hidden vehicle or close adjacent vehicles, if present in authorised footage. |
-| E07 | Crowded scene | Several cars or overlapping boxes. |
-| E08 | Empty / negative scene | No vehicle in the defined view; check false detections. |
-| E09 | Lighting / reflection challenge | Brightness, shadow or reflection case from an authorised image. |
-| E10 | Obstruction / uncertainty | Hand/object obstruction or visually ambiguous case; assess whether detection uncertainty is handled safely. |
+The positive crops contain 51 reference car boxes. The ten items cover ordinary, dense and negative/background cases. They come from five underlying frames across two source aliases, so they are not ten independent sessions.
 
-The actual image paths, ground-truth boxes and source IDs must be filled from verified authorised files. The categories above are the intended coverage, not assertions that those exact examples already exist.
+### 5.3 Ground truth and scoring
 
-### Scoring rule
+Ground-truth boxes are read from the matching source record in the archive manifest.json. Class 0 (car) uses YOLO-normalised centre-x, centre-y, width and height coordinates. The runner converts them to pixel xyxy and clips them to each crop.
 
-For each image, match predicted vehicle boxes to ground-truth vehicle boxes using IoU ≥ 0.50 with one-to-one matching. A matched pair is TP, an unmatched prediction FP, and an unmatched ground-truth box FN. Report aggregate precision, recall and F1 over all 10 images, plus per-category results. Empty/negative items contribute false positives but no ground-truth positives. Keep errors and missing runs explicit.
+Predicted car boxes are matched one-to-one to reference boxes at **IoU >= 0.50**. A match is TP, an unmatched prediction FP and an unmatched reference box FN. Aggregate precision, recall and F1 are calculated from total TP/FP/FN. The two road crops have no target cars, so all predicted car boxes there count as false positives.
 
-For parking-level acceptance, a separate manually labelled bay-state evaluation is still needed to calculate occupied/vacant macro-F1 and false-vacant events. The 10-item detector mini evaluation is selection evidence only and does not prove NFR2/RAI1 acceptance.
+**Ground-truth limitation:** The archive describes the original boxes as “model-assisted visually reviewed car boxes”. Selected image/box overlays were visually spot-checked on 20 December 2026, but every box was not independently relabelled from scratch. Results measure agreement with the reviewed pilot annotations, not definitive independent truth.
 
-## 6. Controlled execution results
+### 5.4 Controlled conditions
 
-**Execution status: NOT YET RUN.** This section must be updated only with actual local outputs.
+- Both executed candidates used the same ten crop inputs, source annotations, vehicle class and IoU threshold (0.50).
+- Candidate A was trained on D03/D04 full-board detector images only: 201 positive car windows and 1,801 negative windows.
+- Candidate B used the separate D02 empty-board reference; no D01/D05 evaluation crop was used as its reference.
+- Both ran on CPU. Timing covers per-crop detector processing only; ZIP reading, image decoding, SVM training and output writing are excluded.
+- Runtime: Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0. Exact host CPU model was not captured.
+- Private images, ZIP and source mapping are not included in the public repository.
 
-| Candidate | Planned items | Attempted | Completed | Scored | Errors | Detection precision / recall / F1 | Median latency | Cost / TCO |
-|---|---:|---:|---:|---:|---:|---|---|---|
-| A — YOLO26n | 10 | Not run | Not run | Not run | Not run | Not measured | Not measured | N.V. |
-| B — RT-DETR R50vd | 10 | Not run | Not run | Not run | Not run | Not measured | Not measured | N.V. |
-| C — YOLO11n | 10 | Not run | Not run | Not run | Not run | Not measured | Not measured | N.V. |
+## 6. Controlled execution results and failure analysis
 
-Record, per item and model: exact checkpoint/revision, execution status (OK/ERROR/Not Tested), actual output reference, TP/FP/FN, IoU matching result, latency, device, image size, confidence threshold, preprocessing, package versions and error details. Do not silently drop failures.
+### 6.1 Aggregate results
 
-The 10-item evaluation is not adequate to claim the NFR1 p95 target; run the separate ≥100-frame measurement for that threshold. Tracking association requires a fixed tracking algorithm and independently annotated clips; do not attribute tracker performance to the detector model alone.
+| Measure | A — HOG + Linear SVM | B — Empty-template difference |
+|---|---:|---:|
+| Planned items | 10 | 10 |
+| Attempted / completed / scored | 10 / 10 / 10 | 10 / 10 / 10 |
+| Execution errors | 0 | 0 |
+| True positives (TP) | 25 | 15 |
+| False positives (FP) | 26 | 32 |
+| False negatives (FN) | 26 | 36 |
+| Precision | **0.490** | 0.319 |
+| Recall | **0.490** | 0.294 |
+| F1 | **0.490** | 0.306 |
+| Median detector latency per crop | 91.40 ms | **21.29 ms** |
+| Device | CPU | CPU |
+| Cost / TCO | No hosted-call cost; full TCO N.V. | No hosted-call cost; full TCO N.V. |
 
-## 7. Result interpretation and acceptance
+A achieved higher detection quality; B had lower median per-crop latency. A still missed 26 of 51 reference boxes and generated 26 false positives. B missed 36 boxes and generated 32 false positives.
 
-No post-evaluation acceptance decision can be made until the runs are completed. The candidate that meets the documented hard constraints and gives the best task-specific detection quality/latency/effort trade-off can be preferred for further prototype integration. If fewer than two eligible models can actually be tested after reasonable attempts, document the attempts, blocker, evidence and recovery plan, and keep the selection provisional. If mandatory governance or performance requirements fail or remain unresolved, use HOLD rather than approving a blocked access path.
+### 6.2 Failure analysis
 
-The full user-facing SmartPark system is not accepted by selecting a detector. Occupancy logic, tracking, state updates, uncertainty checks, privacy controls and guidance must still be integrated and evaluated separately.
+- **HOG + Linear SVM:** The best of the two tested baselines, but precision and recall are both approximately 0.49. This is not sufficient evidence to approve it for parking guidance.
+- **Empty-template difference:** Faster, but weaker. It is sensitive to differences between the empty reference and evaluation scenes, including framing, lighting and background variation. The visual output shows background/road differences becoming candidate boxes.
+- **RT-DETR R50vd:** Not Tested. Installing the Transformers dependency in the current runtime failed because the package index could not be resolved (DNS/network unavailable). No weights were downloaded and no score/latency was fabricated. Recovery: run scripts/week5_run_rtdetr.py in an internet-enabled local or approved Colab environment on the same inputs.
+
+### 6.3 Acceptance checks
+
+These detection F1 values are **not** Topic 2 parking-bay occupancy macro-F1. NFR2 and RAI1 remain unresolved until the system predicts bay states against independently labelled frames and is checked for false-vacant events.
+
+The measured median crop times are not NFR1 results. NFR1 requires p95 frame-to-result latency across at least 100 frames using the complete camera/processing setup. Tracking (NFR3/RAI2), reliability (NFR4) and privacy-retention (RAI3) were not measured in this mini evaluation.
+
+## 7. Selected model and trade-offs
+
+**Provisional development preference: Candidate A — HOG + Linear SVM.** It achieved higher precision, recall and F1 than Candidate B on the same ten items. It is the more useful current baseline to retain for further offline detector experiments.
+
+**Final model acceptance: HOLD.** An F1 of 0.490 against model-assisted pilot annotations is not enough to approve a detector for parking occupancy and guidance. Candidate C (RT-DETR) also remains untested. Independent labels and all relevant occupancy, tracking, safety, latency, reliability and privacy tests remain outstanding.
+
+The accepted trade-off is that HOG-SVM takes longer per crop than empty-reference differencing (91.40 ms versus 21.29 ms median) but gives higher detection quality on this small sample. This is preferred for further investigation, not production acceptance.
 
 ## 8. Adaptation / intervention decision
 
-Adopt pretrained weights unchanged first. Do not build a detector from scratch or fine-tune merely because it is available. If the manual mini evaluation later shows a persistent, repeatable miniature-car detection gap, first inspect image scale, preprocessing, camera framing and annotation quality. Then compare a documented stronger/specialised detector. Fine-tuning/PEFT is deferred until an adequate independently labelled training set, session-separated validation set and baseline exist. No automatic RAG or LLM component is applicable to this computer-vision task.
+- Retain HOG-SVM as a reproducible baseline and inspect false positives/false negatives before changing the model.
+- Run RT-DETR R50vd on the same ten items when an internet-enabled runtime is available.
+- Prepare new independently labelled miniature-parking sessions, split by whole recording session. Do not treat the current model-assisted pilot annotations as the only source of truth.
+- Consider fine-tuning only after a persistent detection gap is demonstrated and a sufficient independently labelled training/validation set exists.
+- RAG and LLM fine-tuning are not applicable to this computer-vision task.
 
 ## 9. Revisit / swap triggers
 
-Revisit this decision when any of the following occurs:
-
-1. Held-out detection or downstream occupancy performance fails the applicable Topic 2 target.
-2. A model's p95 frame-to-result latency exceeds 2.0 seconds on the documented target setup.
-3. Any false-vacant recommendation or guidance based on an incorrect/unconfirmed track is observed.
-4. The Topic 4 data gate, privacy scope, footage permissions, model licence, checkpoint availability or provider terms change.
-5. A new independently labelled recording session or materially stronger candidate becomes available.
-6. Integration shows that detector outputs cannot support the existing bay-state and guidance architecture.
+1. RT-DETR or another eligible local detector is run on the same ten items.
+2. New independently labelled and session-separated footage becomes available.
+3. Occupancy evaluation is completed against NFR2 macro-F1 >= 0.90 and RAI1 zero false-vacant events.
+4. Full-system p95 latency exceeds 2.0 seconds or fails the NFR1 method.
+5. Tracking association is below 90%, or guidance is issued from an incorrect/unconfirmed track.
+6. Topic 4 gate, privacy permissions, data provenance, model licence or deployment constraints change.
 
 ## 10. Decision version and evidence register
 
-**MSDR version:** 0.2 (provisional draft)  
+**MSDR version:** 1.0  
 **Prepared:** 20 December 2026  
 **Owner:** Chua Le Jun  
-**Candidate versions:** record checkpoint revisions/hashes and runtime versions at execution.  
-**Evidence:** repository Topics 2–4 files, Topic 3 manifests, Topic 4 report and the official candidate documentation linked above.  
-**Reviewer:** Not recorded.
+**Decision:** HOLD for final model acceptance; HOG-SVM is the provisional development baseline.  
+**Runtime:** Python 3.13.5; OpenCV 4.13.0; scikit-learn 1.8.0; CPU.  
+**Evidence:** Topics 2-4 repository artefacts; Topic 3 and pipeline manifests; Topic 4 report; private ten-item specification; per-item results CSV; aggregate summary JSON; reproducible local runner; official RT-DETR and library licence documentation.
 
-### Limitations
+### Supporting files
 
-This draft selects a model family/path for evaluation, not a validated best model. The Topic 4 development data is not independent ground truth. Ten images offer only a small selection screen. The current work does not establish performance on real car parks, production reliability, full-system acceptance or real-world generalisation.
+- evaluation/week5_private_eval.json — ten-item evaluation specification and crop references.
+- evaluation/week5_evaluation_results.csv — actual per-item TP/FP/FN and detector latency for A/B.
+- evaluation/week5_evaluation_summary.json — aggregate metrics, environment and RT-DETR Not Tested status.
+- scripts/week5_model_selection.py — reproducible HOG-SVM and empty-template baseline evaluation.
+- scripts/week5_run_rtdetr.py — optional local RT-DETR run; internet required for the initial model download.
+- notebooks/week5_model_selection.ipynb — Colab/local reproduction notebook.
+- notebooks/week5_model_selection.md — run instructions.
+
+**Limitations:** The ten items cover five underlying frames from two source aliases, and the boxes retain model-assisted pilot provenance. The candidates are detector baselines, not a complete SmartPark system. No claim is made about real-car-park generalisation, final occupancy accuracy, tracking quality, production readiness or full-system acceptance.
