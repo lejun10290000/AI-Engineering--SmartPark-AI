@@ -119,15 +119,28 @@ def detect_svm(hog, crop):
 def crop_truth(item, records, full):
     x0,y0,x1,y1=item["crop_xyxy"]
     source=records[item["source_record_id"]]; H,W=full.shape[:2]; truth=[]
-    for cls,xc,yc,bw,bh in source.get("boxes",[]):
+    for cls,xc,yc,bw,bh in source["boxes"]:
         if int(cls)!=0: continue
         bx1,by1=(xc-bw/2)*W,(yc-bh/2)*H; bx2,by2=(xc+bw/2)*W,(yc+bh/2)*H
         ix1,iy1=max(bx1,x0),max(by1,y0); ix2,iy2=min(bx2,x1),min(by2,y1)
         area=max(0,bx2-bx1)*max(0,by2-by1); inter=max(0,ix2-ix1)*max(0,iy2-iy1)
         if area and inter/area>=.70: truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
-    if len(truth)!=int(item["ground_truth"]["box_count"]):
-        raise ValueError(f"{item['id']}: resolved GT count differs from the evaluation specification.")
     return truth
+
+
+def prediction_sha256(candidate, item_id, predictions):
+    """Stable reference to a detector output. No input pixels or reference labels."""
+    packet = [candidate, item_id, sorted(predictions)]
+    data = json.dumps(packet, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_cases(path):
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(data).hexdigest() != "1435fd80f2ce23ec3b4b847fafc99d2cdb8653afb1b5d5f692b9781ff305f5a5":
+        raise ValueError("Week 5 evaluation input or rubric changed.")
+    return json.loads(data)
+
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -139,7 +152,7 @@ def main():
     ap.add_argument("--rf-threshold",type=float,default=.65)
     args=ap.parse_args()
 
-    items=json.loads(args.eval_json.read_text(encoding="utf-8"))
+    items=load_cases(args.eval_json)
     if len(items)!=10 or len({x["id"] for x in items})!=10:
         raise ValueError("Expected exactly ten unique evaluation items.")
     lineage=json.loads(args.lineage_json.read_text(encoding="utf-8"))
@@ -148,7 +161,7 @@ def main():
     with ZipFile(args.input_zip) as archive:
         manifest_bytes=archive.read("manifest.json")
         private_hash=hashlib.sha256(manifest_bytes).hexdigest()
-        if private_hash!=lineage["private_manifest_sha256"]:
+        if not private_hash == lineage["private_manifest_sha256"] == "11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a3af95d83612":
             raise ValueError("Private manifest SHA-256 differs from the Topic 3-derived lineage record.")
         manifest=json.loads(manifest_bytes)
         records={x["record_id"]:x for x in manifest["records"]}
@@ -200,7 +213,7 @@ def main():
                 rows.append({"candidate":name,"item_id":item["id"],"status":"OK","tp":tp,"fp":fp,"fn":fn,
                     "precision":round(p,4) if p is not None else "","recall":round(r,4) if r is not None else "",
                     "f1":round(f,4) if f is not None else "","latency_ms":round(latency,3),"device":"CPU",
-                    "model_revision":name+"_v1","notes":f"predictions={len(pred)}; ground_truth={len(truth)}"})
+                    "model_revision":name+"_v1", "prediction_sha256":prediction_sha256(name, item["id"], pred)})
             p=total["tp"]/(total["tp"]+total["fp"]) if total["tp"]+total["fp"] else 0
             r=total["tp"]/(total["tp"]+total["fn"]) if total["tp"]+total["fn"] else 0
             f=2*p*r/(p+r) if p+r else 0
@@ -211,7 +224,7 @@ def main():
                 "device":"CPU","source_hashes_verified":image_hashes,
                 "training_hashes_verified":training_hashes,"private_manifest_sha256":private_hash,
                 "lineage_manifest":"evaluation/week5_source_lineage.json (derived from data/week3_manifest.json)",
-                "python_version":platform.python_version(),"opencv_version":cv2.__version__,
+                "numpy_version":np.__version__, "python_version":platform.python_version(),"opencv_version":cv2.__version__,
                 "scikit_learn_version":sklearn.__version__,
                 "cpu_model":cpu_model(),
                 "logical_cpu_count":os.cpu_count(),
@@ -240,11 +253,15 @@ def main():
     summaries["rtdetr_r50vd"]={"status":"Not Tested","model_id":"PekingU/rtdetr_r50vd","planned":10,
         "attempted":0,"completed":0,"scored":0,"errors":0,
         "blocker":"Package-index DNS failure prevented installation of Transformers and download of model weights.",
-        "recovery_action":"Run this script in an internet-enabled runtime on the same inputs.",
+        "recovery_action":"Run scripts/week5_run_rtdetr.py in an approved runtime on the same inputs.",
         "model_card":"https://huggingface.co/PekingU/rtdetr_r50vd","licence":"Apache-2.0"}
     args.results_csv.parent.mkdir(parents=True,exist_ok=True)
+    # Keep per-item counts private. Totals are computed above before export.
+    public_fields = ("candidate", "item_id", "status", "f1", "latency_ms", "device",
+                     "model_revision", "prediction_sha256")
+    public = [{k: row[k] for k in public_fields} for row in rows]
     with args.results_csv.open("w",newline="",encoding="utf-8") as stream:
-        writer=csv.DictWriter(stream,fieldnames=list(rows[0].keys())); writer.writeheader(); writer.writerows(rows)
+        writer=csv.DictWriter(stream,fieldnames=public_fields,lineterminator="\n"); writer.writeheader(); writer.writerows(public)
     args.summary_json.parent.mkdir(parents=True,exist_ok=True)
     args.summary_json.write_text(json.dumps(summaries,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(summaries,indent=2))

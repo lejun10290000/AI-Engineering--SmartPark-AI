@@ -19,7 +19,7 @@ The V1 pipeline stages the FYP miniature parking data for offline development an
 | Inspect | Representative images display or decode and have traceable source roles and geometry. | Review the source and correct the camera or file selection. |
 | Prepare | Portable references with typed fields, exact image bytes and retained annotation origins. | Stop if an image cannot be joined to its expected source or detector label count. |
 | Validate | JPEG verification and decode pass, RGB mode matches and SHA-256 agrees with the input manifest. | Stop and restore the verified private capture or export. |
-| Register lineage | Portable index and two manifests. Rerun retains the same 285 ordered rows, mappings and source fingerprints. | Quarantine the hand-off if repeatability fails. |
+| Register lineage | Part B index, independently exported Part C index and two manifests. Rerun retains the same 285 ordered rows, mappings and source fingerprints. | Quarantine the hand-off if repeatability fails. |
 
 ## Traceability to Topic 4
 
@@ -28,3 +28,7 @@ The V1 pipeline stages the FYP miniature parking data for offline development an
 - **Formal performance evaluation:** Source annotations and telemetry have different origins. Independent labels and fresh held-out recordings are needed to evaluate the Week 2 targets.
 
 The [Topic 4 notebook](../notebooks/week4_quality.ipynb) uses the input manifest pinned by Week 3 and verifies the reviewed export in both JSONL and pickle formats.
+
+## Public export revision 2
+
+The [Part C output](../data/pipeline_v1/images/image_manifest.csv) comes from a second pass through all 285 images. It must match the [Part B index](../data/processed/image_manifest.csv) byte for byte before the hand-off is packaged. Both CSVs use LF line endings. The private manifest and image geometry are unchanged. The index digest changed because the public CSVs omit individual label and telemetry counts.

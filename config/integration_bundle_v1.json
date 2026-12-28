@@ -46,30 +46,65 @@
   },
   "hash_format": "SHA-256 of UTF-8 files with CRLF normalised to LF",
   "sha256": {
-    "scripts/week5_model_selection.py": "3cefa996be64b038eb40f817f5e1fd47359454ca5854497d1f0141199e70baa0",
-    "scripts/week6_integration.py": "03915bf74dc284e3273cab09d9685a9714afcda48fc4c7bac82c01c78d2dc97f",
+    "scripts/week5_model_selection.py": "317f4d4be13e9e81274eba34b3983c655ba543492b4836e793fc7f02c7c30749",
+    "scripts/week6_integration.py": "8728fec3f854b942f0e4d2e54a9c6dd51de15376e688ee4d301c3b648d4c71a0",
     "src/ai_service.py": "0cc4212ba8a8bedbe1e8c8d4691d07f53298cf7b862f2c50240f00e1d9ff46f0",
     "requirements-week6.txt": "e473579791f610bd8693f8996614938aeddfef954b52ae2efefaf2738a89cc83",
     "docs/week2_requirements.md": "cccd4c60b3db5398109e40ee4dec5648a2f8d12b4169efa21583f95e61bcae0e",
     "docs/week2_evaluation_criteria.md": "4aff90a5557294c8a93371887bdcbf5c345b56e07191b36ec1509f2ec7c7c81d",
     "docs/week2_architecture_decisions.md": "750e8382a43360a929c5567c866079ac024a9bdab7aef2f7b81c40ee128b1004",
-    "docs/week4_data_quality_report.md": "171aad43d4ff31ca8c3982f7d816888d49d39a43a5a163444e09841115fad619",
-    "docs/week5_model_selection_decision_record.md": "b160e0c5e55e16f082e0442499f0b1c5f95eb7a13a0a913f828b1096594e4fd5",
-    "data/week3_manifest.json": "8e401ddea91390fc96bcd2a8b83532acf8d740df65751f66c90306eee52c5194",
-    "data/processed/image_manifest.csv": "1967c41abb5e576891bb3c109ded4895fe44ab772470fcd5c21b8b87ef870b20",
-    "data/prepared_chunks_clean.jsonl": "0bc6953a44e649a576f19166db3d56673328e7dbeb01298d0f3023a90e1bea02",
-    "evaluation/week5_private_eval.json": "a792635d2ba14094e4d70740e90de59c6ba52c8f56e48ecc3c1ada6ccdd10b62",
-    "evaluation/week5_source_lineage.json": "4cad5a40a27377c32678001e8685d8ab51bd4cdb76d4192822823ea496ebb50e",
-    "evaluation/week5_evaluation_results.csv": "ba88540dc7a42dd81122b01e96b5c15342c1b5e71629f361fd3794e49706afd3",
+    "docs/week4_data_quality_report.md": "e2f3c15959307dffe8d166928098f5f5e553d23b8731f4ad52c21d3f4288f244",
+    "docs/week5_model_selection_decision_record.md": "9ea78af3602a3bb41c76314782c7d2db98386e6603c868ca7b5fed512cdedb00",
+    "data/week3_manifest.json": "a879fc7b639feade49352c751482b8c6cab80ebf75da8a7ae29e128b53c5b354",
+    "data/processed/image_manifest.csv": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
+    "data/prepared_chunks_clean.jsonl": "f91fbca2d9cc96daa625442faed764b3678a84334b0ed80659e419af6cdf8d1d",
+    "evaluation/week5_private_eval.json": "1435fd80f2ce23ec3b4b847fafc99d2cdb8653afb1b5d5f692b9781ff305f5a5",
+    "evaluation/week5_source_lineage.json": "ae84aab0227f320366e0f0885cb957d4b4306e4ff95cb5954a229511b656f83c",
+    "evaluation/week5_evaluation_results.csv": "dcbf481ab922f959efcb69155661bd8e2424ba306279369018a836370cc8fc89",
     "config/boxes_v1.schema.json": "51e3329e6471040e8946f6e49bd43bc82d292f238d320d358392ff6abaa2818c",
     "config/input_policy_v1.json": "a96faa84b74dced97df5d00f9229bf8b0466055d2460fa8d46a504881dfe0828",
     "config/integration_configs_v1.json": "2dbff29d924fbb1d9b832c83ab335a69affb6e749631bb4baa8d16d2e954e337",
     "config/output_controls_v1.json": "5f6206346b334a29d3db6973b1097dcec1e279956d29b97bec8cb15dd1e8178c",
     "config/promotion_v1.json": "edeae1f1043e1ead290120ddd0c640023531dbe48af468146edb77ac4acf1461",
     "config/security_cases_v1.json": "f0b910c857f42acf81d3bbc7a47877f17e777ec20f9432b85c4cea51b4be15da",
-    "evaluation/week6_configuration_comparison.csv": "c14284f3777b3b4dec41cf0f8c9384016e2ecd23b6d64590a4db6490496d5969",
+    "evaluation/week6_configuration_comparison.csv": "298552158e385afbab32df3f09a6a158929a1db6e1ed7a0d3045123278fba9f6",
     "evaluation/week6_contract_tests.csv": "9728c822d7aaa81185cfe75ed1bc5c0a6eccbf034a15a41b9d61ce019e6f1ce8",
-    "evaluation/week6_integration_results.csv": "3f658c6423d3bc290aec7349009450572fe913c05b69ba2170552eb860d37ee1",
-    "evaluation/week6_security_tests.csv": "ebfa513de9514958fa226b3bf49d6585b89ceff3d1431d2bd41a9b2198f41126"
+    "evaluation/week6_integration_results.csv": "0948071f90805cfddbf3d68183a25a0cc338fc61b9bc3992fcd15c17e1ac153b",
+    "evaluation/week6_security_tests.csv": "00e60ffaf2e635e1d2f1ba89a8a413f2ae2f616fd2caa21c2bd638239a6ab0ab",
+    "data/pipeline_v1/images/image_manifest.csv": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
+    "data/pipeline_v1/images/pipeline_manifest.json": "695b869c8b2eae92f19914d9d3a4fa2700aa1f5aa84886fc8de796e62e9b776d",
+    "evaluation/week5_verification.json": "18611fe419d1d066056cd97a29d50ed8eb3ab9ad748078f5242e5053b1c32c88",
+    "docs/public_evidence.md": "ed545d95cd1d7d18ea2c8655131ffca4dc1249d0c3ed14a9854cf8d8ed24a313"
+  },
+  "revision": "1.1",
+  "change_record": "References-only data release, regenerated Part C index, private label resolution and prediction-hash comparison. Original service settings and timings retained.",
+  "verification": {
+    "date": "2026-12-28",
+    "environment": "evaluation/week5_verification.json",
+    "evidence": {
+      "week6_configuration_comparison.csv": {
+        "records": 30,
+        "matched_output_hashes": 30,
+        "verification_median_ms": {
+          "V1": 111.771,
+          "V2": 111.7265,
+          "V3": 113.79
+        }
+      },
+      "week6_contract_tests.csv": {
+        "contract_tests_passed": 9
+      },
+      "week6_integration_results.csv": {
+        "records": 18,
+        "matched_output_hashes": 18,
+        "verification_median_ms": {
+          "V2": 113.862
+        }
+      },
+      "week6_security_tests.csv": {
+        "records": 8,
+        "matched_output_hashes": 8
+      }
+    }
   }
 }

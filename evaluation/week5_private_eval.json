@@ -16,16 +16,10 @@
     "source_record_id": "D05:parking_00_00000.jpg",
     "source_id": "D05",
     "original_split": "test",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 7,
-      "annotation_reference": "manifest.json record_id=D05:parking_00_00000.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/test/parking_00_00000.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E02",
@@ -44,16 +38,10 @@
     "source_record_id": "D05:parking_00_00000.jpg",
     "source_id": "D05",
     "original_split": "test",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 5,
-      "annotation_reference": "manifest.json record_id=D05:parking_00_00000.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/test/parking_00_00000.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E03",
@@ -72,16 +60,10 @@
     "source_record_id": "D05:parking_01_30000.jpg",
     "source_id": "D05",
     "original_split": "test",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 6,
-      "annotation_reference": "manifest.json record_id=D05:parking_01_30000.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/test/parking_01_30000.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E04",
@@ -100,16 +82,10 @@
     "source_record_id": "D05:parking_01_30000.jpg",
     "source_id": "D05",
     "original_split": "test",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 6,
-      "annotation_reference": "manifest.json record_id=D05:parking_01_30000.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/test/parking_01_30000.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E05",
@@ -128,16 +104,10 @@
     "source_record_id": "D05:parking_02_37400.jpg",
     "source_id": "D05",
     "original_split": "test",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 6,
-      "annotation_reference": "manifest.json record_id=D05:parking_02_37400.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/test/parking_02_37400.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E06",
@@ -156,16 +126,10 @@
     "source_record_id": "D05:parking_02_37400.jpg",
     "source_id": "D05",
     "original_split": "test",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 6,
-      "annotation_reference": "manifest.json record_id=D05:parking_02_37400.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/test/parking_02_37400.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E07",
@@ -184,16 +148,10 @@
     "source_record_id": "D01:older_00_00000.jpg",
     "source_id": "D01",
     "original_split": "val",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 7,
-      "annotation_reference": "manifest.json record_id=D01:older_00_00000.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/val/older_00_00000.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E08",
@@ -212,24 +170,18 @@
     "source_record_id": "D01:older_00_00000.jpg",
     "source_id": "D01",
     "original_split": "val",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 8,
-      "annotation_reference": "manifest.json record_id=D01:older_00_00000.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/val/older_00_00000.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E09",
     "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
-    "item_type": "negative_control",
-    "category": "negative_control",
-    "difficulty_or_risk": "negative_control",
-    "description": "negative road-region crop; visually checked without toy cars",
+    "item_type": "road_region",
+    "category": "road_region",
+    "difficulty_or_risk": "boundary",
+    "description": "Road region in original board coordinates",
     "input_reference": "images/detector/val/older_01_31500.jpg",
     "crop_xyxy": [
       550,
@@ -240,24 +192,18 @@
     "source_record_id": "D01:older_01_31500.jpg",
     "source_id": "D01",
     "original_split": "val",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 0,
-      "annotation_reference": "manifest.json record_id=D01:older_01_31500.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/val/older_01_31500.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   },
   {
     "id": "E10",
     "requirement_id": "FR2 — vehicle-detection component only; cross-frame tracking is not evaluated",
-    "item_type": "negative_control",
-    "category": "negative_control",
-    "difficulty_or_risk": "negative_control",
-    "description": "negative road-region crop; visually checked without toy cars",
+    "item_type": "road_region",
+    "category": "road_region",
+    "difficulty_or_risk": "boundary",
+    "description": "Road region in original board coordinates",
     "input_reference": "images/detector/val/older_01_31500.jpg",
     "crop_xyxy": [
       550,
@@ -268,15 +214,9 @@
     "source_record_id": "D01:older_01_31500.jpg",
     "source_id": "D01",
     "original_split": "val",
-    "ground_truth": {
-      "class_name": "car",
-      "box_count": 0,
-      "annotation_reference": "manifest.json record_id=D01:older_01_31500.jpg",
-      "coordinate_format": "Class-0 YOLO-normalised centre-x/centre-y/width/height; convert and clip to crop."
-    },
-    "ground_truth_source": "Original manifest labels are model-assisted, visually reviewed car boxes. Selected image/box overlays were spot-checked on 20 December 2026. This is not independent manual relabelling.",
     "evidence": "Private ZIP member: images/detector/val/older_01_31500.jpg; crop coordinates are in original pixels.",
-    "scoring_note": "Filter outputs to class car; match one-to-one at IoU >= 0.50; record TP/FP/FN. No-car road crops count all predicted car boxes as false positives.",
-    "metric": "object_detection_precision_recall_f1"
+    "scoring_note": "Match car boxes one-to-one at IoU >= 0.50. Unmatched predictions are FP and unmatched labels are FN.",
+    "metric": "object_detection_precision_recall_f1",
+    "annotation_reference": "Approved private manifest.json, keyed by source_record_id (class 0, YOLO normalized, >=70% of source box inside crop)."
   }
 ]

@@ -1,0 +1,18 @@
+# Private source data and local runs
+*.zip
+.env
+.env.*
+private/
+data/raw/
+smartpark_fyp_week4/
+smartpark_fyp_week3/
+*.jpg
+*.jpeg
+*.mp4
+*.avi
+*.joblib
+*.pt
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/

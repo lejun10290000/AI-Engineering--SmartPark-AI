@@ -1,0 +1,32 @@
+{
+  "verification_date": "2026-12-28",
+  "python": "3.12.4",
+  "libraries": {
+    "opencv-python": "4.12.0.88",
+    "numpy": "1.26.4",
+    "scikit-learn": "1.4.2",
+    "scipy": "1.13.1",
+    "jsonschema": "4.19.2",
+    "joblib": "1.4.2",
+    "threadpoolctl": "2.2.0"
+  },
+  "verified_rows": 20,
+  "matched_counts": 20,
+  "protocol": "One fit per candidate. All three per-item counts compared in memory against the original run. Prediction hashes refer to this replay only.",
+  "results": {
+    "hog_svm": {
+      "tp": 25,
+      "fp": 26,
+      "fn": 26,
+      "f1": 0.49019607843137253,
+      "median_latency_ms": 104.53524993499741
+    },
+    "hog_random_forest": {
+      "tp": 21,
+      "fp": 0,
+      "fn": 30,
+      "f1": 0.5833333333333334,
+      "median_latency_ms": 1010.6076499214396
+    }
+  }
+}

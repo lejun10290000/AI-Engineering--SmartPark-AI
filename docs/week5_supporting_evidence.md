@@ -25,3 +25,7 @@ Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0, NumPy 2.3.5; virtualised AMD E
 
 ## Outstanding system validation
 NFR1 full-frame p95 over ≥100 frames; NFR2/RAI1 independent bay labels, macro-F1 and zero false-vacant checks; NFR3/RAI2 annotated tracking and safe guidance; NFR4 at least 19/20 successful sequences; RAI3 100-file retention/privacy review.
+
+## Verification replay, 28 December 2026
+
+The [replay record](../evaluation/week5_verification.json) identifies the verification libraries and fresh timings. All 20 per-crop TP, FP and FN triples matched the original run. The [public CSV](../evaluation/week5_evaluation_results.csv) keeps the original F1 and latency and adds separate SHA-256 fingerprints of the new predictions. The initial experiment did not retain raw boxes. Matching counts cannot establish that original and replayed coordinates were identical.

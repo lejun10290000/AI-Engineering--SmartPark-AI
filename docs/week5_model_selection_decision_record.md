@@ -1,133 +1,122 @@
-# SmartPark AI — Model Selection Decision Record
+# SmartPark AI model selection
 
-**Version:** 1.3 | **Date:** 21 December 2026 | **Owner:** Chua Le Jun  
-**Decision:** **PROVISIONAL — HOG + Linear SVM is the preferred development baseline. Final model/system acceptance remains HOLD.**
+Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 5  |  Version 1.4  |  28 December 2026
 
-## 1. Decision context and Topic 2–4 traceability
+> Use HOG with a linear SVM for offline development. It found four more cars than Random Forest and took about one eighth of the time per crop. The full parking system remains on hold.
 
-SmartPark AI is a computer-vision prototype for a miniature parking layout. It is intended to help visitors find available bays and help operators monitor occupancy. It is not a live shopping-centre deployment and does not control real vehicles. The Topic 5 model-level task is **detecting miniature toy cars in camera images**. This experiment evaluates only the vehicle-detection component that supports **FR2**: it proposes car bounding boxes for downstream processing. It does **not** evaluate FR2's track continuity, FR1 parking-bay occupancy classification, or NFR2 occupancy macro-F1; tracking, occupancy, bay-state transitions and safe guidance remain separate application functions.
+## 1. Decision context and traceability
 
-The decision traces to Topic 2 requirements: **FR1–FR5** cover occupancy, tracking, bay-state updates, vacant-only selection and guidance; **NFR1–NFR4** set p95 latency ≤2.0 seconds over ≥100 frames, occupancy macro-F1 ≥0.90, track association ≥90% and at least 19/20 successful repeated sequences; **RAI1–RAI3** require zero false-vacant events in at least 100 occupied-bay observations, zero guidance from incorrect/unconfirmed tracks and zero privacy-violating retained files in a 100-file review.
+SmartPark aims to help drivers find parking and operators monitor a miniature layout. The detector proposes car locations in one camera image. Tracking across frames belongs to FR2. Occupancy, bay updates, availability and guidance require additional components under FR1 and FR3 to FR5.
 
-**Architecture boundary.** Topic 2 defines camera input, a privacy boundary, a generic vision capability, a defined bay layout, temporary track/bay state, guidance logic, responsible checks and a separate evaluation process. It did not select a detector or tracker. The models compared here only propose vehicle boxes; tracking, occupancy classification, bay-state transitions and safe guidance remain separate application functions.
+The [Week 2 architecture](../docs/week2_architecture_decisions.md) separates the camera, privacy checks, vision model, bay layout, temporary state, guidance and evaluation. A missed car could lead to an incorrect vacancy recommendation. RAI1 and RAI2 therefore require independent checks before the system can guide anyone.
 
-**Topic 3–4 evidence.** The audited pipeline is `week3-fyp-v1`. Its traceability artefacts are `data/processed/image_manifest.csv`, `data/week3_manifest.json` and `data/pipeline_v1/images/pipeline_manifest.json`. The private manifest SHA-256 is `11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a3af95d83612`. Topic 3 prepared 285 references (85 detector-pilot images and 200 replay frames). Topic 4 retained 285/285 records, passed seven validation checks and gave **GO for offline prototype development and replay**. This gate does not establish independent accuracy or full tracking/safety performance.
+| Evidence | What it establishes |
+|---|---|
+| [Week 3 index](../data/processed/image_manifest.csv) and [manifest](../data/week3_manifest.json) | The batch contains 85 detector images and 200 replay frames. The [Part C index](../data/pipeline_v1/images/image_manifest.csv) reproduces the same 285 references in order. |
+| [Week 4 quality report](../docs/week4_data_quality_report.md) | All applicable checks passed. The GO decision covers offline development and replay. Model-assisted boxes and prototype telemetry cannot certify physical accuracy. |
+| [Week 5 lineage](../evaluation/week5_source_lineage.json) | The runner checks 17 training images and five evaluation frames against the audited private archive. Only the local scorer receives evaluation labels. |
 
-**Data limitation.** The original car boxes are model-assisted, visually reviewed pilot annotations. Replay occupancy and track values are prototype telemetry. The ten-item results measure agreement with the reviewed pilot boxes, not an independent benchmark. The ten crops are derived from five source frames across D01 and D05, not ten independent recordings.
+## 2. Build, buy, adopt or adapt
 
-## 2. Build / buy / adopt / adapt
+Build two lightweight detectors with shared histogram of oriented gradients (HOG) features. Avoid a hosted API because the miniature footage stays local under RAI3. Keep a pretrained RT-DETR model as an adoption option. Defer fine-tuning until independently labelled sessions show which errors persist. Retrieval and prompting are outside this image detection task.
 
-| Path | Decision | Reason |
+---
+
+## 3. Candidate evidence
+
+The original experiment ran on 20 December 2026. All candidates target car bounding boxes in original crop pixels. The two custom models fit at runtime and have no separately saved weights. The training split, settings and source checks define their versions.
+
+| Candidate | Implementation and evidence | Status |
 |---|---|---|
-| Build | **Build HOG + Linear SVM and HOG + Random Forest baselines.** | Both use the same local HOG features and D03/D04 training windows. |
-| Buy / consume | Not selected. | A hosted API is not required by the offline architecture; private footage need not be sent externally. |
-| Adopt | Retain **PekingU/rtdetr_r50vd** as a pretrained third candidate. | Its official model card documents object detection and Apache-2.0; it was not executed here. |
-| Adapt | Defer fine-tuning. | Independent labels and a larger session-separated dataset are required before model adaptation is justified. |
+| A. HOG-SVM v1 | SmartPark uses OpenCV HOG and scikit-learn LinearSVC on the local CPU. A sliding window produces proposals. | 10 of 10 scored |
+| B. HOG-RF v1 | SmartPark uses the same training features and scikit-learn RandomForestClassifier with multi-scale windows. | 10 of 10 scored |
+| C. RT-DETR | PekingU/rtdetr_r50vd by Yian Zhao and Sangbum Choi. The proposed local adapter retains car detections. The weight revision remains unverified. | Not tested |
 
-## 3. Candidate evidence and seven engineering axes
+The package index could not resolve the Transformers download on 20 December. No weights were fetched. The [access record](../docs/week5_access_attempt.md) documents the failure and recovery plan. Run the [optional adapter](../scripts/week5_run_rtdetr.py) in an approved environment and record the revision before comparing it.
 
-### Candidate inventory
+## 4. Seven engineering criteria
 
-### Candidate A — HOG + Linear SVM v1
-- **Developer / identity:** Custom SmartPark AI project implementation, trained at run time with scikit-learn `LinearSVC`; no separately versioned or persisted model checkpoint.
-- **Task and input/output:** Vehicle-detection component supporting FR2. Input is a BGR image crop, converted to greyscale and histogram-equalised before HOG feature extraction. Output is proposed car bounding boxes `[x1, y1, x2, y2]`; it does not output occupancy states or track identities.
-- **Access / licence / status:** Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain notices. **Tested 10/10.**
-
-### Candidate B — HOG + Random Forest v1
-- **Developer / identity:** Custom SmartPark AI project implementation, trained at run time with scikit-learn `RandomForestClassifier`; no separately versioned or persisted model checkpoint.
-- **Task and input/output:** Same FR2 vehicle-detection subtask and image-crop input as Candidate A. Uses shared HOG training features and multi-scale sliding windows. Output is proposed car bounding boxes `[x1, y1, x2, y2]`; it does not output occupancy states or track identities.
-- **Access / licence / status:** Local CPU using `scripts/week5_model_selection.py`. OpenCV 4.13.0 (Apache-2.0) and scikit-learn 1.8.0 (BSD 3-Clause); retain notices. **Tested 10/10.**
-
-### Candidate C — `PekingU/rtdetr_r50vd`
-- **Developer / identity:** RT-DETR ResNet-50 object detector. The model card identifies **Yian Zhao and Sangbum Choi** as developers. The model ID is exact; checkpoint revision is **N.V.** because weights were not downloaded.
-- **Task and input/output:** General object detection. Input is an RGB image/crop. Output includes predicted object labels, confidence scores and bounding boxes; the SmartPark runner would retain the `car` label for comparison.
-- **Access / licence / status:** Intended local inference through Hugging Face Transformers using `scripts/week5_run_rtdetr.py`; Apache-2.0 model-card licence. **Not Tested:** package-index DNS failure prevented installation and checkpoint download.
-
-- **Privacy/provider handling:** A and B run locally; private footage stays in approved storage. C is intended for local inference but was not executed.
-- **Lineage/transparency/licence:** A and B trace to D03/D04 and use OpenCV Apache-2.0 plus scikit-learn BSD 3-Clause. C has a public Apache-2.0 model card; no downloaded revision is available.
-- **Performance evidence:** A F1 0.490 and median 86.95 ms/crop; B F1 0.583 and median 671.93 ms/crop; C has no SmartPark result.
-- **Required functionality:** A and B output vehicle boxes only. C is a general detector. None provides parking tracking or bay logic by itself.
-- **Control/deployment:** A and B are configurable local CPU pipelines; RF multi-scale scoring is slower. C's local CPU/GPU route is documented but not verified.
-- **Cost/TCO:** A and B incurred no hosted API fee; electricity, compute invoice, annotation labour and hardware allocation remain N.V. C's download/runtime costs are unmeasured.
-- **Engineering effort:** A requires HOG/SVM, sliding windows and NMS; B adds multi-scale RF scoring; C requires Transformers/PyTorch, checkpoint download, class mapping and runtime checks.
-
-**Official sources checked 20 December 2026:** [OpenCV HOGDescriptor API](https://docs.opencv.org/4.x/d5/d33/structcv_1_1HOGDescriptor.html); [OpenCV licence](https://opencv.org/license/); [scikit-learn LinearSVC](https://scikit-learn.org/1.8/modules/generated/sklearn.svm.LinearSVC.html); [RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html); [scikit-learn licence](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING). **RT-DETR model-card identity/developer metadata rechecked 21 December 2026:** [PekingU/rtdetr_r50vd model card](https://huggingface.co/PekingU/rtdetr_r50vd), which identifies Yian Zhao and Sangbum Choi as developers and lists Apache-2.0.
-
-## 4. Hard filters and soft priorities
-
-| ID | Constraint | Evidence / status |
+| Criterion | A and B | C |
 |---|---|---|
-| H1 — Topic 4 / RAI3 | Approved miniature data and local processing; no unapproved external transmission. | **PASS for A/B:** Topic 4 GO for offline work and both ran locally. C has a documented local route but was not executed. |
-| H2 — FR2 (vehicle-detection component only) | Image-based toy-car detection with usable bounding-box outputs; this filter does not assess FR2 track continuity. | **PASS for A/B for the detection subtask; documentary capability only for C.** Full FR2 tracking remains untested. |
-| H3 — permitted use | Identify licence/access route. | **PASS for documented routes**, subject to retaining notices and checking dependency licences for redistribution. |
-| H4 — NFR2 / RAI1 | Occupancy macro-F1 ≥0.90 and zero false-vacant events. | **PENDING:** requires separate labelled bay-state evaluation. |
-| H5 — NFR1 | Full frame-to-result p95 ≤2.0 s over ≥100 frames. | **PENDING:** requires camera-to-result measurement on target hardware. |
-| S1 — FR2 (detection component) | Prefer stronger vehicle-box detection quality for the next development step; do not infer track continuity from detector scores. | Compared on the ten-item detection task. NFR3 track association ≥90% remains a separate, untested system measure. |
-| S2 — operations | Prefer practical local deployment and manageable latency/maintenance. | Training/per-crop latency measured; full TCO not measured. |
+| Data handling | Local CPU. Private images remain in approved storage. | Local execution proposed. |
+| Origin and licence | OpenCV, Apache-2.0. Scikit-learn, BSD 3-Clause. Retain notices. | Apache-2.0 on the model card. |
+| Quality and speed | A had higher recall. B had higher F1 and precision. | No comparable local result. |
+| Functionality | Both return car boxes only. | Requires a car-class filter. |
+| Deployment | A uses OpenCV scanning. B scores three window sizes. | Needs PyTorch and model files. |
+| Cost | No hosted fee. Total cost remains unverified. | Runtime cost unknown. |
+| Engineering effort | Shared training code. B adds a probability cutoff and window loop. | Verify checkpoint and class mapping. |
 
-A and B passed the documented local-data, modality and library-licence checks and were eligible for the mini evaluation. C is documentary-only and Not Tested, not a failed model. H4/H5 are system-level targets and are not marked PASS on the basis of detector results.
+---
 
-## 5. Ten-item private mini evaluation
+## 5. Hard filters and priorities
 
-**Coverage.** `evaluation/week5_private_eval.json` contains six ordinary vehicle crops (E01–E06), two dense-scene crops (E07–E08) and two no-car road-region controls (E09–E10). The positive crops contain 51 reference boxes. They are crops from five source frames across D01 validation and D05 test groups, not ten independent recordings.
+| Filter | Evidence and decision |
+|---|---|
+| H1. Local data and RAI3 | A and B passed for approved local processing. C has a documented local route only. |
+| H2. FR2 input and output | A and B returned usable boxes. C supports detection in principle. Track identity remains untested for all three. |
+| H3. Permitted access | The documented library and model licences permit the proposed routes subject to their terms. Check notices before redistribution. |
+| H4. NFR2 and RAI1 | Pending independent occupancy labels. The target is macro-F1 of at least 0.90 with zero false vacancies in at least 100 occupied observations. |
+| H5. NFR1 | Pending full-system timing. The 95th percentile must be at most two seconds over at least 100 frames on target hardware. |
 
-**Requirement mapping.** All ten specification items are mapped to **FR2 — vehicle-detection component only**. The measured output is car-box detection. It does not establish FR2's cross-frame tracking requirement, and it must not be reported as an FR1/NFR2 parking-bay occupancy result.
+A and B qualified for the pilot. The proposal stage prioritises finding more cars and keeping latency manageable. Later tests must measure the cost of false alarms on tracking and occupancy.
 
-**Training/evaluation split.** Both models use the same 201 positive and 1,801 negative HOG windows extracted from 17 original D03/D04 development board images. Evaluation crops come from D01/D05, separate source aliases from training; no evaluation crop was used for training. The sample remains too small for generalisation claims.
+## 6. Private evaluation design
 
-**Ground truth/scoring.** Source boxes come from the private archive `manifest.json`; `evaluation/week5_source_lineage.json` links the 17 training images and five evaluation source frames to the audited Topic 3 manifest. The runner verifies the private manifest fingerprint and SHA-256 values before use. Boxes are class 0 (`car`) in YOLO-normalised centre-x, centre-y, width and height format. Predictions are matched one-to-one at IoU ≥0.50. Matches are TP; unmatched predictions FP; unmatched reference boxes FN. Negative controls count false detections as FP. Labels are model-assisted and visually reviewed, not fully independent manual ground truth.
+The [ten cases](../evaluation/week5_private_eval.json) cover six ordinary crops, two dense crops and two road controls. They share five D01 and D05 frames. The split separates these sources from the D03 and D04 training images. The 51 reference boxes came from visually reviewed model proposals. The small, correlated sample limits generalisation.
 
-**Fixed settings.** Both models use HOG 48×96 window, 16×16 block, 8×8 block stride, 8×8 cell and 9 bins, with greyscale histogram equalisation. SVM: `LinearSVC(C=0.005, class_weight="balanced", random_state=3563, max_iter=10000, dual="auto")`. RF: 60 trees, depth 12, minimum leaf 2, `max_features=0.08`, balanced class weights, seed 3563; windows 40×88, 48×96 and 56×112 at 16-pixel stride, probability threshold 0.65 and NMS IoU 0.25. No threshold sweep was performed on the ten test crops.
+The scorer reads class 0 boxes from the private manifest, converts normalised centre coordinates to pixels and clips each box to the crop. At least 70% of its original area must remain. One-to-one matches require intersection over union of 0.50 or higher. Each match counts as TP, each unmatched prediction as FP and each missed reference as FN. F1 pools these counts across the ten crops.
 
-**Runtime.** Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0, NumPy 2.3.5; shared virtualised AMD EPYC 9V74 CPU, 5 logical CPUs and about 5.81 GB available memory. This is not the user's laptop. Per-crop timing excludes training, ZIP reading, image decoding and output writing. Training time is reported separately.
+Both models used 201 positive and 1,801 negative training windows. HOG uses a 48 by 96 window, 16 by 16 blocks, 8 by 8 stride and cells, nine bins and greyscale histogram equalisation. Both use balanced class weights and seed 3563. No threshold sweep was performed on the evaluation items.
 
-## 6. Results, failures and cost
+---
 
-| Measure | A — HOG + Linear SVM | B — HOG + Random Forest |
-|---|---:|---:|
+## Results and failure analysis
+
+The SVM used C = 0.005, dual auto and 10,000 maximum iterations. Its scan used stride 8, scale 1.03, hit threshold 0.15 and grouping 1. The forest used 60 trees, depth 12, minimum leaf size 2 and feature fraction 0.08. It scored 40 by 88, 48 by 96 and 56 by 112 windows at stride 16 with a 0.65 threshold. Both suppressed overlaps at IoU 0.25.
+
+| Original measurement | A. HOG-SVM | B. HOG-RF |
+|---|---|---|
 | Planned / attempted / completed / scored | 10 / 10 / 10 / 10 | 10 / 10 / 10 / 10 |
 | Execution errors | 0 | 0 |
-| TP / FP / FN | 25 / 26 / 26 | 21 / 0 / 30 |
-| Precision | 0.490 | **1.000** |
-| Recall | **0.490** | 0.412 |
-| F1 | 0.490 | **0.583** |
-| Median latency per crop | **86.95 ms** | 671.93 ms |
-| Training time | **0.383 s** | 1.198 s |
+| Matches / false alarms / misses | 25 / 26 / 26 | 21 / 0 / 30 |
+| Precision / recall / F1 | 0.490 / 0.490 / 0.490 | 1.000 / 0.412 / 0.583 |
+| Median detector time per crop | 86.95 ms | 671.93 ms |
+| Training time | 0.383 s | 1.198 s |
 
-RF has higher F1 and no false-positive boxes in this sample, but misses 30 of 51 labelled cars. SVM detects more cars (higher recall) and is approximately 7.7 times faster by median latency, but generated 26 false positives. Both produce zero detections on the two negative controls; per-item precision/recall are undefined where there are neither reference boxes nor predictions.
+### Which scenes caused problems?
 
-| Scenario | A — SVM (TP/FP/FN; F1) | B — RF (TP/FP/FN; F1) |
+| Group | A. TP / FP / FN | B. TP / FP / FN |
 |---|---|---|
-| Ordinary crops E01–E06 | 18/18/18; 0.500 | 17/0/19; 0.642 |
-| Dense scenes E07–E08 | 7/8/8; 0.467 | 4/0/11; 0.421 |
-| Negative controls E09–E10 | 0/0/0; N/A | 0/0/0; N/A |
+| Ordinary, E01 to E06 | 18 / 18 / 18 | 17 / 0 / 19 |
+| Dense, E07 and E08 | 7 / 8 / 8 | 4 / 0 / 11 |
+| Road controls, E09 and E10 | 0 / 0 / 0 | 0 / 0 / 0 |
 
-**Failure interpretation:** SVM is more permissive and faster, with a false-positive trade-off. RF is conservative at the fixed 0.65 threshold; it avoids false detections here but misses many vehicles, particularly in dense scenes. A missed vehicle must never be translated automatically into a vacant bay; downstream logic must preserve unknown states and require independent bay-state confirmation.
+B missed 11 of 15 labelled cars in the dense scenes. A found three more but added eight false alarms there. Neither detector returned a box on the controls. F1 is undefined when both sets are empty. E09 is only 90 pixels tall, shorter than A's 96-pixel window, so it offers limited evidence about false alarms.
 
-**RT-DETR access exception:** On 20 December 2026, `python -m pip index versions transformers -vvv --retries 0 --timeout 5` attempted to fetch `https://pypi.org/simple/transformers/` and failed with `Temporary failure in name resolution`. Transformers was not installed and no checkpoint was downloaded. RT-DETR is Not Tested and has no inference score or latency. See `docs/week5_access_attempt.md`.
+The original run used Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0 and NumPy 2.3.5 on a shared AMD EPYC 9V74 CPU with five logical processors. Timing excludes training, ZIP access, decoding and export. No hosted fee was incurred. Electricity, labour, compute invoice and depreciation were not measured.
 
-**Cost/TCO:** No hosted API fee was incurred for A/B. OpenCV and scikit-learn have Apache-2.0 and BSD 3-Clause licence terms; retain notices. Electricity, compute invoice, annotation/engineering labour and hardware depreciation were not measured (N.V.). Zero API fee does not mean zero total cost. The evaluation host is a shared virtualised CPU, not a purchase or target-laptop quote. RT-DETR download/runtime cost is unmeasured.
+---
 
-**Acceptance boundary:** These are object-detection scores against reviewed pilot boxes, not parking-bay occupancy macro-F1. NFR1 p95 over ≥100 full frames, NFR2 bay-state accuracy, RAI1 zero false-vacant checks, NFR3 tracking association, RAI2 safe-guidance checks, NFR4 20-run reliability and RAI3 privacy-retention review remain outstanding.
+## 7. Selection and trade-offs
 
-## 7. Selected model and trade-offs
+> The SVM is a provisional proposal generator. Its 26 misses rule out treating an empty result as permission to recommend a bay.
 
-**Provisional preference: Candidate A — HOG + Linear SVM.** RF has higher F1 (0.583 vs 0.490) and precision (1.000 vs 0.490), but is much slower and has lower recall (0.412 vs 0.490). SVM is preferred for the next offline development step because its higher recall and roughly 7.7× lower median latency are more useful for a fast proposal stage. This is not approval to issue parking guidance. RF remains a precision-oriented comparator.
+A detected 25 of 51 cars versus 21 for B and ran about 7.7 times faster by median latency. B remains a useful precision comparator. Preserve unknown states until the system has independent evidence of occupancy and track identity. Neither detector has passed full-system acceptance.
 
-**Final model/system acceptance: HOLD.** Neither detector has sufficient evidence to approve vacancy decisions. Labels are not independent and the test does not measure occupancy macro-F1 or zero false-vacant behaviour. RT-DETR remains untested. Preserve unknown/uncertain bays and block guidance unless occupancy and track identity are confirmed by the wider system.
+## 8. Adaptation decision
 
-## 8. Adaptation / intervention decision
+Collect new sessions with different lighting, camera positions and occlusions. Split by recording session before training or tuning. Diagnose false positives and misses on separate validation data. Use independent test labels for final acceptance. Keep the original ten crops for development comparisons.
 
-Keep SVM as the development baseline and RF as the precision-oriented alternative. Run RT-DETR on the same ten items in an internet-enabled approved runtime. Obtain more independently labelled sessions with varied camera positions, lighting and occlusion, split by recording session. Diagnose errors on a separate validation set before changing thresholds; do not tune on the ten test items. Defer fine-tuning until a persistent gap and adequate governed data are evidenced. RAG/LLM fine-tuning is not applicable to this vision task.
+## 9. When to revisit the decision
 
-## 9. Revisit / swap triggers
+Reopen the comparison if RT-DETR becomes available, permissions change, or the application misses H4 or H5. Require at least 90% correct track association across 20 annotated clips, zero guidance from unconfirmed tracks, 19 successful sequences out of 20 and no privacy violations in a 100-file review. Investigate failures before replacing a model.
 
-Revisit the decision when RT-DETR or another candidate is tested; independent session-separated labels become available; occupancy macro-F1 falls below 0.90 or any false-vacant event occurs; full-system p95 exceeds 2.0 seconds over 100 frames; tracking falls below 90% or guidance uses an unconfirmed track; or the Topic 4 gate, permissions, privacy scope or licence changes.
+## 10. Version and evidence register
 
-## 10. Decision version and evidence register
+Chua Le Jun, 28 December 2026. Version 1.4 preserves the original selection results and adds a separate local replay. All 20 candidate and crop pairs reproduced the original TP, FP and FN counts. The SHA-256 column identifies the replay predictions. Original prediction coordinates were not retained, so the fingerprints cannot establish exact coordinate equality with the first run.
 
-**MSDR v1.3 | 21 December 2026 | Owner: Chua Le Jun.** Evidence includes Topic 2–4 artefacts, the ten-item specification, per-item CSV, aggregate summary, source-lineage JSON, reproducible runners, notebook, official documentation and RT-DETR access log.
+The [per-item CSV](../evaluation/week5_evaluation_results.csv) preserves original F1 and latency. The [original totals](../evaluation/week5_evaluation_summary.json), [replay environment and timing](../evaluation/week5_verification.json), [runner](../scripts/week5_model_selection.py) and [reproduction guide](../notebooks/week5_model_selection.md) document the two runs. The public exports omit label coordinates, raw predictions and per-item reference counts.
 
-Supporting files: `evaluation/week5_private_eval.json`, `evaluation/week5_source_lineage.json`, `evaluation/week5_evaluation_results.csv`, `evaluation/week5_evaluation_summary.json`, `scripts/week5_model_selection.py`, `scripts/week5_run_rtdetr.py`, `notebooks/week5_model_selection.ipynb`, `notebooks/week5_model_selection.md`, `docs/week5_access_attempt.md` and `docs/week5_supporting_evidence.md`.
+### Source record
 
-**Limitations:** Ten crops represent five frames from two source aliases. Pilot labels are model-assisted and visually reviewed, not independent manual ground truth. Timing was measured on a shared CPU rather than the target laptop. No claim is made about real-car-park generalisation, final occupancy accuracy, tracking quality, production readiness or full-system acceptance.
+Library documentation checked 20 December 2026 includes [OpenCV HOG](https://docs.opencv.org/4.x/d5/d33/structcv_1_1HOGDescriptor.html), [OpenCV licence](https://opencv.org/license/), [LinearSVC](https://scikit-learn.org/1.8/modules/generated/sklearn.svm.LinearSVC.html), [Random Forest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html) and [scikit-learn licence](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING). The [RT-DETR model card](https://huggingface.co/PekingU/rtdetr_r50vd) was rechecked on 21 December 2026.

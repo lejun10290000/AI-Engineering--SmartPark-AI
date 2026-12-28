@@ -2,10 +2,10 @@
 
 ## Tested local candidates
 
-Run from the repository root with the private ZIP in approved storage:
+Run from the repository root in a separate working copy. The runner writes new measurements and replaces the CSV and summary in that copy. Keep the original publication intact. Use the approved archive outside Git:
 
 ```bash
-pip install opencv-python-headless scikit-learn numpy
+python -m pip install -r requirements-week6.txt
 python scripts/week5_model_selection.py \
   --input-zip /path/to/smartpark_fyp_review_input.zip \
   --eval-json evaluation/week5_private_eval.json \
@@ -33,3 +33,9 @@ It remains Not Tested in the recorded run due to DNS failure reaching pypi.org. 
 ## Interpretation
 
 Detection F1 is not bay occupancy macro-F1. Full-system latency, occupancy, false-vacant, tracking, guidance, reliability and privacy-retention tests remain outstanding.
+
+## Checking a replay
+
+The runner verifies the exact public case file and the private manifest before resolving boxes. It scores each crop in memory. The public row contains F1 (blank when undefined), status, latency, runtime identity and an output fingerprint. It omits individual reference counts and raw predictions. For each candidate and item, the runner serialises the candidate ID, item ID and lexicographically sorted crop-local boxes as a compact JSON array, then computes SHA-256 over its UTF-8 bytes.
+
+Compare the replay's prediction_sha256 with the matching candidate and item in the published CSV. The original score and timing columns come from the selection run. The publication adds two provenance fields to distinguish them from the verification fingerprints. A different library build may change coordinates even with equal F1. Check [the verification environment](../evaluation/week5_verification.json) before interpreting a mismatch.

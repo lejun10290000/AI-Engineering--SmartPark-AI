@@ -16,9 +16,9 @@ Ratings use a 1–5 scale, where 5 means the dimension is fully evidenced for th
 
 ## 2. Validation and Data-Defect Findings
 
-Pandera ran seven checks. The denominators are the number of records to which each rule applies.
+The original run used Pandera for seven checks. The 28 December verification replay used the same seven predicates with pandas because Pandera was unavailable locally. Both runs produced the same validation totals. The denominators are the number of records to which each rule applies.
 
-| Rule | Your condition | Why this rule? / Failure detected | Failures | Decision |
+| Rule | Condition | Why this rule? / Failure detected | Failures | Decision |
 |---|---|---|---:|---|
 | Unique identity and source | Unique record and relative image path, recognised type and recorded source. | Detects duplicate or untraceable index entries. | 0/285 | Quarantine failures. |
 | Image integrity | SHA-256 matches and the RGB JPEG verifies and decodes. | Detects missing, altered, corrupt or incompatible images. | 0/285 | Quarantine failures. |
@@ -87,6 +87,6 @@ Reviewed manifest SHA-256: 11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a
 
 ## 8. Topic 4 Quality Gate Decision
 
-**GO for offline SmartPark prototype development and replay.** All **285** candidates passed their applicable file, provenance and metadata rules. The data covers the 24 bays, has intact consecutive windows, preserves both definite and unknown states, and includes reviewed detector-pilot annotations. The cleaned JSONL and pickle matched at **285 records** on reload. These are the reviewed development inputs for the next stage. Use newly held-out, independently labelled sessions for the formal Week 2 performance and safety tests.
+**GO for offline SmartPark prototype development and replay.** All **285** candidates passed their applicable file, provenance and metadata rules. The data covers the 24 bays, has intact consecutive windows, preserves both definite and unknown states, and includes reviewed detector-pilot annotations. The cleaned JSONL and pickle matched at **285 records** on reload. The revised public files contain only record ID, relative path, image hash, record type, source alias and review manifest hash. Full annotations, status histories and vehicle positions stay in the approved archive. These are the reviewed development inputs for the next stage. Use newly held-out, independently labelled sessions for the formal Week 2 performance and safety tests.
 
 See the [Week 3 lineage manifest](../data/week3_manifest.json), [clean JSONL](../data/prepared_chunks_clean.jsonl), [clean pickle](../data/chunks_clean.pkl), [validation summary](week4_validation_summary.csv) and [coverage plot](week4_coverage_by_source.png).

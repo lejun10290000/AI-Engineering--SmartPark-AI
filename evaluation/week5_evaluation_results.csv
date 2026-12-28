@@ -1,21 +1,21 @@
-candidate,item_id,status,tp,fp,fn,precision,recall,f1,latency_ms,device,model_revision,notes
-hog_svm,E01,OK,4,3,3,0.5714,0.5714,0.5714,89.948,CPU,HOG-SVM v1,predictions=7; ground_truth=7
-hog_svm,E02,OK,2,3,3,0.4,0.4,0.4,87.867,CPU,HOG-SVM v1,predictions=5; ground_truth=5
-hog_svm,E03,OK,3,3,3,0.5,0.5,0.5,87.204,CPU,HOG-SVM v1,predictions=6; ground_truth=6
-hog_svm,E04,OK,2,4,4,0.3333,0.3333,0.3333,85.772,CPU,HOG-SVM v1,predictions=6; ground_truth=6
-hog_svm,E05,OK,4,2,2,0.6667,0.6667,0.6667,86.701,CPU,HOG-SVM v1,predictions=6; ground_truth=6
-hog_svm,E06,OK,3,3,3,0.5,0.5,0.5,89.029,CPU,HOG-SVM v1,predictions=6; ground_truth=6
-hog_svm,E07,OK,3,4,4,0.4286,0.4286,0.4286,83.366,CPU,HOG-SVM v1,predictions=7; ground_truth=7
-hog_svm,E08,OK,4,4,4,0.5,0.5,0.5,88.817,CPU,HOG-SVM v1,predictions=8; ground_truth=8
-hog_svm,E09,OK,0,0,0,,,,0.847,CPU,HOG-SVM v1,predictions=0; ground_truth=0
-hog_svm,E10,OK,0,0,0,,,,1.255,CPU,HOG-SVM v1,predictions=0; ground_truth=0
-hog_random_forest,E01,OK,1,0,6,1.0,0.1429,0.25,682.304,CPU,HOG-RandomForest v1,predictions=1; ground_truth=7
-hog_random_forest,E02,OK,5,0,0,1.0,1.0,1.0,667.899,CPU,HOG-RandomForest v1,predictions=5; ground_truth=5
-hog_random_forest,E03,OK,0,0,6,,0.0,,644.109,CPU,HOG-RandomForest v1,predictions=0; ground_truth=6
-hog_random_forest,E04,OK,5,0,1,1.0,0.8333,0.9091,738.522,CPU,HOG-RandomForest v1,predictions=5; ground_truth=6
-hog_random_forest,E05,OK,0,0,6,,0.0,,665.918,CPU,HOG-RandomForest v1,predictions=0; ground_truth=6
-hog_random_forest,E06,OK,6,0,0,1.0,1.0,1.0,675.965,CPU,HOG-RandomForest v1,predictions=6; ground_truth=6
-hog_random_forest,E07,OK,2,0,5,1.0,0.2857,0.4444,778.53,CPU,HOG-RandomForest v1,predictions=2; ground_truth=7
-hog_random_forest,E08,OK,2,0,6,1.0,0.25,0.4,735.783,CPU,HOG-RandomForest v1,predictions=2; ground_truth=8
-hog_random_forest,E09,OK,0,0,0,,,,17.719,CPU,HOG-RandomForest v1,predictions=0; ground_truth=0
-hog_random_forest,E10,OK,0,0,0,,,,31.04,CPU,HOG-RandomForest v1,predictions=0; ground_truth=0
+candidate,item_id,status,f1,latency_ms,device,model_revision,score_run,prediction_sha256,fingerprint_run
+hog_svm,E01,OK,0.5714,89.948,CPU,HOG-SVM v1,selection-2026-12-20,80c6cb76ad35cd7e13714292f59d6fdca8261b40a0e882ed2a85e737cbaf8f0d,verification-2026-12-28
+hog_svm,E02,OK,0.4,87.867,CPU,HOG-SVM v1,selection-2026-12-20,7cf5fe5c7a19f1fd0f047121b061854ae95f57364d215dd9fe37a06f1b9a2540,verification-2026-12-28
+hog_svm,E03,OK,0.5,87.204,CPU,HOG-SVM v1,selection-2026-12-20,848e9bdc7852d425e6ff397cffcbe2fc4be6279278adca1b10129d51448d24d9,verification-2026-12-28
+hog_svm,E04,OK,0.3333,85.772,CPU,HOG-SVM v1,selection-2026-12-20,94ad3621402fe3db1c45f47c07ceefd7449c14e90b058fb4b9f6d6fb1a1b8966,verification-2026-12-28
+hog_svm,E05,OK,0.6667,86.701,CPU,HOG-SVM v1,selection-2026-12-20,3af8ec665da53c547f6706e067db88be80a47856cc3624ad3f71a61473552a87,verification-2026-12-28
+hog_svm,E06,OK,0.5,89.029,CPU,HOG-SVM v1,selection-2026-12-20,95a77c55076759a2039d644da932171ac4230035ae4326b2d0af322b3efd5d76,verification-2026-12-28
+hog_svm,E07,OK,0.4286,83.366,CPU,HOG-SVM v1,selection-2026-12-20,92aefc3e7e41412a7419a481295bb9fe2fee931c402afc0ca0fc3deb598b69e7,verification-2026-12-28
+hog_svm,E08,OK,0.5,88.817,CPU,HOG-SVM v1,selection-2026-12-20,c2f64ca5dc19bb45cce95285912b7a7b014903c33c29e7219c0b6ecdb410dd5a,verification-2026-12-28
+hog_svm,E09,OK,,0.847,CPU,HOG-SVM v1,selection-2026-12-20,2799d9ae17e45b4df852e4c5d88e287368d0361475d7db5cc1da7dd40aa98bb4,verification-2026-12-28
+hog_svm,E10,OK,,1.255,CPU,HOG-SVM v1,selection-2026-12-20,0ac87cfe6066a7fe8046646d34f78245d8f7776916f178b0c403fa3942b59eda,verification-2026-12-28
+hog_random_forest,E01,OK,0.25,682.304,CPU,HOG-RandomForest v1,selection-2026-12-20,5c77554583af709b2582b2c3fd755e1691fe2130ff6e3aa10fc20136e96aadfb,verification-2026-12-28
+hog_random_forest,E02,OK,1.0,667.899,CPU,HOG-RandomForest v1,selection-2026-12-20,23df8d1d680b4b6b84ff3f0bb3f80cba88907c9ed1f1c629f15f3b32728f81ca,verification-2026-12-28
+hog_random_forest,E03,OK,,644.109,CPU,HOG-RandomForest v1,selection-2026-12-20,22f7a39e6b9bea6a0dc4518e8cc7db06560e05038781b212e80370a53688aecc,verification-2026-12-28
+hog_random_forest,E04,OK,0.9091,738.522,CPU,HOG-RandomForest v1,selection-2026-12-20,e6c197847c29c9a8c6790f3e1b4f98ca242ac3260c3be3297d68ecd0e74c30fc,verification-2026-12-28
+hog_random_forest,E05,OK,,665.918,CPU,HOG-RandomForest v1,selection-2026-12-20,66902899bd37c1a4b02c31a76d0e2a69461c622f8ffa2cff1cd9e4f85a68ed25,verification-2026-12-28
+hog_random_forest,E06,OK,1.0,675.965,CPU,HOG-RandomForest v1,selection-2026-12-20,8a4266c38829533f5652fbdf4ed394fa33ca73d0eda8b2fb7c6eef331f747a72,verification-2026-12-28
+hog_random_forest,E07,OK,0.4444,778.53,CPU,HOG-RandomForest v1,selection-2026-12-20,02850485153de49cb668621c99e380f0f748a964126fc1875daf6a82d739482a,verification-2026-12-28
+hog_random_forest,E08,OK,0.4,735.783,CPU,HOG-RandomForest v1,selection-2026-12-20,dd0ae95845b98b744113c96d33295d9b23ed2e43f584f74932d53cc7fc07ca48,verification-2026-12-28
+hog_random_forest,E09,OK,,17.719,CPU,HOG-RandomForest v1,selection-2026-12-20,39363d988002ca66da66bb78c251967aa3e51851c6a39b691db8e2a442ef2839,verification-2026-12-28
+hog_random_forest,E10,OK,,31.04,CPU,HOG-RandomForest v1,selection-2026-12-20,efce86d353d08e907a2d1f24ea96571322114f7e37a8e1c6699452b2670fc8ac,verification-2026-12-28

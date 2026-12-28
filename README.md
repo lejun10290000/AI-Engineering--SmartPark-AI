@@ -62,8 +62,8 @@ Prepare a labelled set of parking images or video frames. Evaluate occupancy-det
 |------|-------|-------------|--------|
 | W1 | Project framing and system map | Part A observation evidence, Part B system map and individual Part C project scope | Complete |
 | W2 | Requirements, evaluation and V1 architecture | Requirements specification, evaluation criteria, architecture diagram, ADR and traceability | Complete |
-| W3 | FYP data inventory, preparation and V1 pipeline | Executed Colab notebook, inventory, decisions, diagram and verified data hand-off | 285 records prepared |
-| W4 | FYP data quality and responsible data practices | Executed Colab notebook, cleaned exports, validation evidence and quality report | GO for offline development and replay |
+| W3 | FYP data inventory, preparation and V1 pipeline | Executed notebook, inventory, decisions, diagram and verified data hand-off | 285 records prepared |
+| W4 | FYP data quality and responsible data practices | Executed notebook, cleaned exports, validation evidence and quality report | GO for offline development and replay |
 | W5 | Model selection | Compared HOG-SVM and HOG-Random Forest | Provisional SVM |
 | W6 | AI integration | Controlled detection service, regression tests and integration report | V2 offline only |
 
@@ -93,11 +93,11 @@ The Computer Vision pathway prepares actual FYP miniature-parking data. It verif
 - [Executed pipeline notebook](notebooks/week3_pipeline.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/main/notebooks/week3_pipeline.ipynb)
 - [Data inventory](docs/week3_data_inventory.md) and [pipeline decisions](docs/week3_pipeline_decisions.md)
 - [Pipeline diagram](docs/week3_pipeline_diagram.png) and [editable Draw.io source](docs/week3_pipeline_diagram.drawio)
-- [Prepared image index](data/processed/image_manifest.csv), [lineage manifest](data/week3_manifest.json) and [V1 pipeline run manifest](data/pipeline_v1/images/pipeline_manifest.json)
+- [Part B index](data/processed/image_manifest.csv), [Part C run output](data/pipeline_v1/images/image_manifest.csv), [lineage manifest](data/week3_manifest.json) and [V1 pipeline run manifest](data/pipeline_v1/images/pipeline_manifest.json)
 
 ## Week 4 — Data Quality and Responsible Data Practices
 
-The FYP review passed all seven applicable validation rules. The cleaned JSONL and pickle both reloaded with **285 records**. The decision is **GO for offline prototype development and replay**. Formal accuracy and safety evaluation requires independent labels and new held-out recordings.
+The FYP review passed all seven applicable validation rules. The public JSONL and pickle both reloaded with **285 matching references**. The public indexes omit individual box counts, car coordinates, bay states and tracks. Authorised code resolves labels in memory from the private archive. The decision is **GO for offline prototype development and replay**. Formal accuracy and safety evaluation requires independent labels and new held-out recordings.
 
 - [Executed quality notebook](notebooks/week4_quality.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/main/notebooks/week4_quality.ipynb)
 - [Data quality and governance report](docs/week4_data_quality_report.md)
@@ -105,6 +105,8 @@ The FYP review passed all seven applicable validation rules. The cleaned JSONL a
 - [Cleaned JSONL](data/prepared_chunks_clean.jsonl), [cleaned pickle](data/chunks_clean.pkl) and [review summary](docs/week4_fyp_review_summary.json)
 
 ### Rerun the notebooks
+
+Run Week 3 and Week 4 with local Python or an approved Colab runtime. Both notebooks validate the original private records before writing public references. Check [the export rules](docs/public_evidence.md) before publishing new results.
 
 Use the approved private **smartpark_fyp_review_input.zip** containing the project images and source mapping. Set **SMARTPARK_FYP_INPUT_ZIP** to its path or choose it in the notebook's Colab prompt. The image references in the prepared and cleaned metadata are relative to that ZIP. Load pickle files only from sources you trust.
 
@@ -120,10 +122,10 @@ The [Week 6 detector](#week-6--ai-integration) runs offline. It proposes vehicle
 
 The labels are model-assisted, visually reviewed pilot annotations, not independent ground truth. The ten crops are derived from five source frames across D01/D05. These are vehicle-detection results, not parking-bay occupancy macro-F1 or tracking results.
 
-- [Model Selection Decision Record](docs/week5_model_selection_decision_record.md)
-- [10-item evaluation specification](evaluation/week5_private_eval.json)
+- [Model Selection Decision Record v1.4](docs/week5_model_selection_decision_record.md) · [PDF](docs/week5_model_selection_decision_record.pdf)
+- [10-item evaluation specification with private label references](evaluation/week5_private_eval.json)
 - [Source lineage / SHA-256 evidence](evaluation/week5_source_lineage.json)
-- [Per-item execution results](evaluation/week5_evaluation_results.csv) and [aggregate summary](evaluation/week5_evaluation_summary.json)
+- [Per-item scores and prediction fingerprints](evaluation/week5_evaluation_results.csv) · [Original totals](evaluation/week5_evaluation_summary.json) · [Verification replay of the same items](evaluation/week5_verification.json)
 - [HOG-SVM / Random Forest runner](scripts/week5_model_selection.py)
 - [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** because package-index DNS access failed
 - [Colab/local notebook](notebooks/week5_model_selection.ipynb) and [reproduction guide](notebooks/week5_model_selection.md)
@@ -154,4 +156,6 @@ python -m scripts.week6_integration --smoke
 
 The smoke check prints the allowed empty-board result, refusal of an empty request and total detector calls. Run `python -m scripts.week6_integration` in a separate working copy to repeat the comparison and all checks. It rewrites the four Week 6 CSV files. Measured times will vary. Preserve the published bundle as a record of the original run. Review any changed scores before promoting another version.
 
-Week 5 now shares its fitting, detection and scoring functions with the service and uses a portable CPU lookup. Both classifiers reproduced the original per-crop counts. The earlier CSV and summary remain unchanged. The service uses approved local data and never downloads weights. The private archive and raw outputs must remain outside Git.
+Week 5 now shares its fitting, detection and scoring functions with the service and uses a portable CPU lookup. Both classifiers reproduced the original per-crop counts. The original aggregate metrics and latencies are preserved. The public CSVs omit per-case box counts. The Week 5 fingerprints were computed during verification. The [bundle](config/integration_bundle_v1.json) distinguishes original measurements from the verification environment. The service uses approved local data and never downloads weights. The private archive and raw outputs must remain outside Git.
+
+Run `python -m scripts.verify_public_evidence` from the repository root to check the published references, score coverage and bundle hashes without access to the private archive. Use Python 3.12.

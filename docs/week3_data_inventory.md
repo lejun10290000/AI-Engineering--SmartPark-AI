@@ -25,13 +25,14 @@ The approved private input is **smartpark_fyp_review_input.zip**. Its **source_i
 
 The notebook loaded the manifest and verified that its 285 image paths were unique. It sampled a detector image and a replay frame, inspected their dimensions and encoding, and compared the original view with an aspect-ratio-preserving preview. The detector source contains normalised boxes. The replay source uses indexed images and logs joined at the source frame and elapsed time.
 
-The pipeline retains each source image's original bytes and geometry. The replay frames are intended for diagnosis and carry prototype overlays. Detector images provide the pilot's development inputs. The pipeline validates the SHA-256, JPEG decoding, RGB mode and label counts, then creates a portable image index with source aliases, dimensions, annotation provenance and role-specific counts.
+The pipeline retains each source image's original bytes and geometry. The replay frames are intended for diagnosis and carry prototype overlays. Detector images provide the pilot's development inputs. The pipeline validates the SHA-256, JPEG decoding, RGB mode and label counts, then creates a portable image index with source aliases, dimensions, annotation provenance and no per-frame label or tracking counts.
 
 | Evidence | Path |
 |---|---|
 | Executed notebook and repeatability output | [week3_pipeline.ipynb](../notebooks/week3_pipeline.ipynb) |
 | Prepared references | [image_manifest.csv](../data/processed/image_manifest.csv) |
 | Record-level source and export fingerprints | [week3_manifest.json](../data/week3_manifest.json) |
+| Part C output regenerated in the second pass | [image_manifest.csv](../data/pipeline_v1/images/image_manifest.csv) |
 | V1 execution and repeatability evidence | [pipeline_manifest.json](../data/pipeline_v1/images/pipeline_manifest.json) |
 
 Two executions on the same bundle produced the same **285 ordered records** and fingerprints. The Week 4 review uses the identical underlying input manifest.

@@ -2,7 +2,7 @@
   "pipeline_version": "week3-fyp-v1",
   "data_type": "images and time-aligned replay metadata",
   "private_manifest_sha256": "11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a3af95d83612",
-  "prepared_index_sha256": "1967c41abb5e576891bb3c109ded4895fe44ab772470fcd5c21b8b87ef870b20",
+  "prepared_index_sha256": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
   "prepared_records": 285,
   "by_role": {
     "detector_image": 85,
@@ -21,7 +21,10 @@
     "preserve_source_order": true
   },
   "repeatability": "PASS: same ordered rows, source fingerprints and mappings",
+  "public_export": "references-v2",
+  "run_index_sha256": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
   "outputs": [
+    "data/pipeline_v1/images/image_manifest.csv",
     "data/processed/image_manifest.csv",
     "data/week3_manifest.json"
   ]

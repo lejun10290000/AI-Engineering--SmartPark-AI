@@ -24,7 +24,9 @@ ap.add_argument('--lineage-json',type=Path,default=Path('evaluation/week5_source
 ap.add_argument('--results-csv',type=Path,default=Path('evaluation/week5_rtdetr_results.csv'))
 ap.add_argument('--summary-json',type=Path,default=Path('evaluation/week5_rtdetr_summary.json'))
 ap.add_argument('--device',default='cpu');ap.add_argument('--threshold',type=float,default=.25);args=ap.parse_args()
-items=json.loads(args.eval_json.read_text());lineage=json.loads(args.lineage_json.read_text())
+spec=args.eval_json.read_bytes().replace(b"\r\n",b"\n")
+if hashlib.sha256(spec).hexdigest()!="1435fd80f2ce23ec3b4b847fafc99d2cdb8653afb1b5d5f692b9781ff305f5a5":raise ValueError("Unexpected evaluation set.")
+items=json.loads(spec);lineage=json.loads(args.lineage_json.read_text(encoding="utf8"))
 links={x['record_id']:x for x in lineage['entries']}
 dev=int(args.device.split(':',1)[1]) if args.device.startswith('cuda:') and ':' in args.device else (0 if args.device=='cuda' else -1)
 if dev>=0 and not torch.cuda.is_available():raise RuntimeError('CUDA requested but not available.')
@@ -33,7 +35,7 @@ revision=str(getattr(detector.model.config,'_commit_hash','N.V.'))
 rows=[];total=[0,0,0];times=[]
 with ZipFile(args.input_zip) as z:
  mb=z.read('manifest.json');mh=hashlib.sha256(mb).hexdigest()
- if mh!=lineage['private_manifest_sha256']:raise ValueError('Private manifest SHA-256 differs from Topic 3 lineage.')
+ if not mh==lineage['private_manifest_sha256']=='11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a3af95d83612':raise ValueError('Private manifest SHA-256 differs from Topic 3 lineage.')
  records={x['record_id']:x for x in json.loads(mb)['records']}
  for item in items:
   record=records[item['source_record_id']];source=links[item['source_record_id']]
@@ -41,13 +43,12 @@ with ZipFile(args.input_zip) as z:
   payload=z.read(item['input_reference']);digest=hashlib.sha256(payload).hexdigest()
   if digest!=record['sha256'] or digest!=source['sha256']:raise ValueError('Source image SHA-256 mismatch.')
   full=Image.open(BytesIO(payload)).convert('RGB');W,H=full.size;x0,y0,x1,y1=item['crop_xyxy'];crop=full.crop((x0,y0,x1,y1));truth=[]
-  for cls,xc,yc,bw,bh in record.get('boxes',[]):
+  for cls,xc,yc,bw,bh in record['boxes']:
    if int(cls)!=0:continue
    bx1,by1=(xc-bw/2)*W,(yc-bh/2)*H;bx2,by2=(xc+bw/2)*W,(yc+bh/2)*H
    ix1,iy1=max(bx1,x0),max(by1,y0);ix2,iy2=min(bx2,x1),min(by2,y1)
    area=max(0,bx2-bx1)*max(0,by2-by1);inter=max(0,ix2-ix1)*max(0,iy2-iy1)
    if area and inter/area>=.7:truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
-  if len(truth)!=int(item['ground_truth']['box_count']):raise ValueError('Ground-truth count mismatch.')
   started=time.perf_counter();outputs=detector(crop,threshold=args.threshold)
   if dev>=0:torch.cuda.synchronize()
   latency=(time.perf_counter()-started)*1000;pred=[]
@@ -55,9 +56,9 @@ with ZipFile(args.input_zip) as z:
    if str(out.get('label','')).lower()=='car':
     b=out['box'];pred.append([float(b['xmin']),float(b['ymin']),float(b['xmax']),float(b['ymax'])])
   tp,fp,fn=match(pred,truth);total[0]+=tp;total[1]+=fp;total[2]+=fn;times.append(latency)
-  rows.append({'candidate':'rtdetr_r50vd','item_id':item['id'],'status':'OK','tp':tp,'fp':fp,'fn':fn,
+  rows.append({'candidate':'rtdetr_r50vd','item_id':item['id'],'status':'OK','f1':2*tp/(2*tp+fp+fn) if tp+fp+fn else '',
     'latency_ms':round(latency,3),'device':args.device,'model_revision':revision,
-    'notes':f'predictions={len(pred)}; ground_truth={len(truth)}'})
+    'prediction_sha256':hashlib.sha256(json.dumps(['rtdetr_r50vd',item['id'],sorted(pred)],separators=(',',':'),allow_nan=False).encode()).hexdigest()})
 p=total[0]/(total[0]+total[1]) if total[0]+total[1] else 0;r=total[0]/(total[0]+total[2]) if total[0]+total[2] else 0;f=2*p*r/(p+r) if p+r else 0
 args.results_csv.parent.mkdir(parents=True,exist_ok=True)
 with args.results_csv.open('w',newline='',encoding='utf-8') as stream:

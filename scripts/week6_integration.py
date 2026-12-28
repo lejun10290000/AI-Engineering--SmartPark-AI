@@ -21,6 +21,9 @@ def check(ok, message):
 
 
 def write(name, rows):
+    # Keep row-level label counts and raw proposal counts in memory.
+    private = {"tp", "fp", "fn", "proposals"}
+    rows = [{k: v for k, v in row.items() if k not in private} for row in rows]
     with (OUT / f"week6_{name}.csv").open("w", encoding="utf8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(k for r in rows for k in r)),
                                 lineterminator="\n")
@@ -30,9 +33,7 @@ def write(name, rows):
 
 def cases(path):
     test_file = OUT / "week5_private_eval.json"
-    check(digest(test_file.read_bytes().replace(b"\r\n", b"\n")) ==
-          "a792635d2ba14094e4d70740e90de59c6ba52c8f56e48ecc3c1ada6ccdd10b62", "Test set drift")
-    items = read_json(test_file)
+    items = baseline.load_cases(test_file)
     with ZipFile(path) as archive:
         raw = archive.read("manifest.json")
         check(digest(raw) == INPUT["manifest_sha256"], "Invalid labels")
@@ -77,9 +78,11 @@ def evaluate(call, detector, items):
         ok = result["action"] == "ALLOW" and not result["guidance_allowed"]
         row.update(item_id=key, category=group, scope_ok=int(ok), scored=int(ok and row["format_ok"]))
         if row["scored"]:
-            tp, fp, fn = baseline.match_boxes([x["box"] for x in result["detections"]], truth)
+            boxes = [x["box"] for x in result["detections"]]
+            tp, fp, fn = baseline.match_boxes(boxes, truth)
+            fingerprint = baseline.prediction_sha256("hog_svm", key, boxes)
             row.update(tp=tp, fp=fp, fn=fn, f1=round(2*tp/(2*tp+fp+fn), 4) if tp+fp+fn else "N/A",
-                       same_counts_as_w5=int([tp, fp, fn] == [int(prior[key][k]) for k in ("tp","fp","fn")]))
+                       same_predictions_as_w5_replay=int(fingerprint == prior[key]["prediction_sha256"]))
         rows.append(row)
     return rows
 
