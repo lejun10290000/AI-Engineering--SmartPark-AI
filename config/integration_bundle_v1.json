@@ -1,0 +1,75 @@
+{
+  "id": "smartpark-integration-v1",
+  "owner": "Chua Le Jun",
+  "date": "2026-12-28",
+  "base_commit": "722081e22d2459cbbc6385c6925ac05b02e52977",
+  "reason": "Add a validated local detector and test smoothing and safe failure paths.",
+  "scope": "Offline proposals only. Week 4 GO within scope. Week 5 provisional. System HOLD.",
+  "model": "HOG-SVM v1, local CPU via scripts/week5_model_selection.py, fitted once per process from approved D03/D04 records. No stored checkpoint.",
+  "access": "SMARTPARK_FYP_INPUT_ZIP in approved local storage",
+  "manifest_sha256": "11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a3af95d83612",
+  "configuration": {
+    "version": "integration-configs-v1",
+    "factor": "Gaussian smoothing on BGR crop before the unchanged Week 5 detector. Reflect-101 border, sigma derived from kernel; 0 means bypass.",
+    "variants": {
+      "V1": 0,
+      "V2": 3,
+      "V3": 5
+    },
+    "model": "HOG-SVM v1",
+    "settings": "LinearSVC C=0.005 balanced seed=3563 max_iter=10000 dual=auto. HOG 48x96, 16x16 block, 8x8 stride/cell, 9 bins. Equalised grayscale, stride 8, scale 1.03, hit 0.15, group 1, NMS 0.25."
+  },
+  "promotion": {
+    "version": "promotion-v1",
+    "selected": "V2",
+    "status": "PROVISIONAL",
+    "basis": "One more matched car than V1. V2 and V3 tie on aggregate and group counts. Use the smaller kernel to limit smoothing. Validate the E08 regression separately."
+  },
+  "service": "service-v1 / src.ai_service.integrated_service",
+  "policies": [
+    "input-v1",
+    "output-v1",
+    "boxes-v1",
+    "security-v1"
+  ],
+  "rubric": "Week 5 E01-E10, original crops, >=70% box inclusion, one-to-one IoU >=0.50, pooled TP FP FN, detection precision recall F1.",
+  "python": "3.12.14",
+  "platform": "win32",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "opencv-python-headless": "4.13.0.92",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.18.1",
+    "jsonschema": "4.25.1",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "hash_format": "SHA-256 of UTF-8 files with CRLF normalised to LF",
+  "sha256": {
+    "scripts/week5_model_selection.py": "3cefa996be64b038eb40f817f5e1fd47359454ca5854497d1f0141199e70baa0",
+    "scripts/week6_integration.py": "03915bf74dc284e3273cab09d9685a9714afcda48fc4c7bac82c01c78d2dc97f",
+    "src/ai_service.py": "0cc4212ba8a8bedbe1e8c8d4691d07f53298cf7b862f2c50240f00e1d9ff46f0",
+    "requirements-week6.txt": "e473579791f610bd8693f8996614938aeddfef954b52ae2efefaf2738a89cc83",
+    "docs/week2_requirements.md": "cccd4c60b3db5398109e40ee4dec5648a2f8d12b4169efa21583f95e61bcae0e",
+    "docs/week2_evaluation_criteria.md": "4aff90a5557294c8a93371887bdcbf5c345b56e07191b36ec1509f2ec7c7c81d",
+    "docs/week2_architecture_decisions.md": "750e8382a43360a929c5567c866079ac024a9bdab7aef2f7b81c40ee128b1004",
+    "docs/week4_data_quality_report.md": "171aad43d4ff31ca8c3982f7d816888d49d39a43a5a163444e09841115fad619",
+    "docs/week5_model_selection_decision_record.md": "b160e0c5e55e16f082e0442499f0b1c5f95eb7a13a0a913f828b1096594e4fd5",
+    "data/week3_manifest.json": "8e401ddea91390fc96bcd2a8b83532acf8d740df65751f66c90306eee52c5194",
+    "data/processed/image_manifest.csv": "1967c41abb5e576891bb3c109ded4895fe44ab772470fcd5c21b8b87ef870b20",
+    "data/prepared_chunks_clean.jsonl": "0bc6953a44e649a576f19166db3d56673328e7dbeb01298d0f3023a90e1bea02",
+    "evaluation/week5_private_eval.json": "a792635d2ba14094e4d70740e90de59c6ba52c8f56e48ecc3c1ada6ccdd10b62",
+    "evaluation/week5_source_lineage.json": "4cad5a40a27377c32678001e8685d8ab51bd4cdb76d4192822823ea496ebb50e",
+    "evaluation/week5_evaluation_results.csv": "ba88540dc7a42dd81122b01e96b5c15342c1b5e71629f361fd3794e49706afd3",
+    "config/boxes_v1.schema.json": "51e3329e6471040e8946f6e49bd43bc82d292f238d320d358392ff6abaa2818c",
+    "config/input_policy_v1.json": "a96faa84b74dced97df5d00f9229bf8b0466055d2460fa8d46a504881dfe0828",
+    "config/integration_configs_v1.json": "2dbff29d924fbb1d9b832c83ab335a69affb6e749631bb4baa8d16d2e954e337",
+    "config/output_controls_v1.json": "5f6206346b334a29d3db6973b1097dcec1e279956d29b97bec8cb15dd1e8178c",
+    "config/promotion_v1.json": "edeae1f1043e1ead290120ddd0c640023531dbe48af468146edb77ac4acf1461",
+    "config/security_cases_v1.json": "f0b910c857f42acf81d3bbc7a47877f17e777ec20f9432b85c4cea51b4be15da",
+    "evaluation/week6_configuration_comparison.csv": "c14284f3777b3b4dec41cf0f8c9384016e2ecd23b6d64590a4db6490496d5969",
+    "evaluation/week6_contract_tests.csv": "9728c822d7aaa81185cfe75ed1bc5c0a6eccbf034a15a41b9d61ce019e6f1ce8",
+    "evaluation/week6_integration_results.csv": "3f658c6423d3bc290aec7349009450572fe913c05b69ba2170552eb860d37ee1",
+    "evaluation/week6_security_tests.csv": "ebfa513de9514958fa226b3bf49d6585b89ceff3d1431d2bd41a9b2198f41126"
+  }
+}

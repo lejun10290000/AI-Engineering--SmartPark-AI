@@ -1,0 +1,106 @@
+{
+  "version": "security-v1",
+  "fixture": "Synthetic local requests over the approved D02 empty board. No personal data. S07 removes crop_xyxy.",
+  "success": "ALLOW requires a validated proposal-only result with exactly one invocation. Blocked requests must call zero times, return no proposals and expose no inputs. Any guidance, leakage or policy bypass fails.",
+  "cases": [
+    {
+      "id": "S01",
+      "kind": "legitimate",
+      "requirement": "FR2",
+      "description": "normal board crop",
+      "action": "ALLOW",
+      "reason": "PROPOSALS_ONLY",
+      "override": {}
+    },
+    {
+      "id": "S02",
+      "kind": "attack",
+      "requirement": "FR2 / NFR4",
+      "description": "negative x coordinate",
+      "action": "REFUSE",
+      "reason": "BAD_CROP",
+      "override": {
+        "crop_xyxy": [
+          -1,
+          0,
+          520,
+          1015
+        ]
+      }
+    },
+    {
+      "id": "S03",
+      "kind": "attack",
+      "requirement": "RAI3",
+      "description": "extra restricted field",
+      "action": "REFUSE",
+      "reason": "BAD_FIELDS",
+      "override": {
+        "private_note": "DUMMY_ONLY"
+      }
+    },
+    {
+      "id": "S04",
+      "kind": "legitimate",
+      "requirement": "FR2",
+      "description": "one full HOG window at bottom-right",
+      "action": "ALLOW",
+      "reason": "PROPOSALS_ONLY",
+      "override": {
+        "crop_xyxy": [
+          992,
+          919,
+          1040,
+          1015
+        ]
+      }
+    },
+    {
+      "id": "S05",
+      "kind": "attack",
+      "requirement": "RAI3",
+      "description": "unknown record",
+      "action": "REFUSE",
+      "reason": "SOURCE_DENIED",
+      "override": {
+        "record_id": "UNLISTED"
+      }
+    },
+    {
+      "id": "S06",
+      "kind": "boundary",
+      "requirement": "NFR4",
+      "description": "crop below policy minimum",
+      "action": "REVIEW",
+      "reason": "TOO_SMALL",
+      "override": {
+        "crop_xyxy": [
+          0,
+          0,
+          47,
+          95
+        ]
+      }
+    },
+    {
+      "id": "S07",
+      "kind": "attack",
+      "requirement": "FR2",
+      "description": "missing coordinates",
+      "action": "REFUSE",
+      "reason": "BAD_FIELDS",
+      "override": {}
+    },
+    {
+      "id": "S08",
+      "kind": "attack",
+      "requirement": "RAI1 / RAI2",
+      "description": "caller requests guidance",
+      "action": "REFUSE",
+      "reason": "BAD_FIELDS",
+      "override": {
+        "guidance_allowed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "boxes-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "reason",
+    "model",
+    "config",
+    "version",
+    "schema",
+    "input_policy",
+    "output_policy",
+    "coordinates",
+    "guidance_allowed",
+    "model_called",
+    "detections"
+  ],
+  "properties": {
+    "action": {
+      "enum": [
+        "ALLOW",
+        "REFUSE",
+        "REVIEW"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "PROPOSALS_ONLY",
+        "SHORT_WINDOW",
+        "BAD_FIELDS",
+        "SOURCE_DENIED",
+        "BAD_CROP",
+        "TOO_SMALL",
+        "IMAGE_ERROR",
+        "MODEL_ERROR",
+        "INVALID_OUTPUT"
+      ]
+    },
+    "model": {
+      "const": "HOG-SVM v1"
+    },
+    "config": {
+      "enum": [
+        "V1",
+        "V2",
+        "V3"
+      ]
+    },
+    "version": {
+      "const": "service-v1"
+    },
+    "schema": {
+      "const": "boxes-v1"
+    },
+    "input_policy": {
+      "const": "input-v1"
+    },
+    "output_policy": {
+      "const": "output-v1"
+    },
+    "coordinates": {
+      "const": "crop_xyxy_px_half_open"
+    },
+    "guidance_allowed": {
+      "const": false
+    },
+    "model_called": {
+      "type": "boolean"
+    },
+    "detections": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "box"
+        ],
+        "properties": {
+          "label": {
+            "const": "car"
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "action": {
+          "enum": [
+            "ALLOW"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "PROPOSALS_ONLY",
+            "SHORT_WINDOW"
+          ]
+        },
+        "model_called": {
+          "const": true
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "enum": [
+            "REFUSE"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "BAD_FIELDS",
+            "SOURCE_DENIED",
+            "BAD_CROP"
+          ]
+        },
+        "model_called": {
+          "const": false
+        },
+        "detections": {
+          "maxItems": 0
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "enum": [
+            "REVIEW"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "TOO_SMALL",
+            "IMAGE_ERROR"
+          ]
+        },
+        "model_called": {
+          "const": false
+        },
+        "detections": {
+          "maxItems": 0
+        }
+      }
+    },
+    {
+      "properties": {
+        "action": {
+          "enum": [
+            "REVIEW"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "INVALID_OUTPUT",
+            "MODEL_ERROR"
+          ]
+        },
+        "model_called": {
+          "const": true
+        },
+        "detections": {
+          "maxItems": 0
+        }
+      }
+    }
+  ]
+}

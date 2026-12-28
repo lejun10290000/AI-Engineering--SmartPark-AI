@@ -2,7 +2,7 @@
 
 > SmartPark AI is a computer-vision project for parking-bay occupancy detection, vehicle tracking and basic parking guidance in a miniature parking layout.
 
-This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 5, including the Topic 5 model-selection decision record and evaluation evidence.
+This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 6, including a tested offline vehicle-detection service.
 
 ## Problem Statement
 
@@ -64,6 +64,8 @@ Prepare a labelled set of parking images or video frames. Evaluate occupancy-det
 | W2 | Requirements, evaluation and V1 architecture | Requirements specification, evaluation criteria, architecture diagram, ADR and traceability | Complete |
 | W3 | FYP data inventory, preparation and V1 pipeline | Executed Colab notebook, inventory, decisions, diagram and verified data hand-off | 285 records prepared |
 | W4 | FYP data quality and responsible data practices | Executed Colab notebook, cleaned exports, validation evidence and quality report | GO for offline development and replay |
+| W5 | Model selection | Compared HOG-SVM and HOG-Random Forest | Provisional SVM |
+| W6 | AI integration | Controlled detection service, regression tests and integration report | V2 offline only |
 
 ## Week 1 — Project Framing and System Map
 
@@ -106,7 +108,7 @@ The FYP review passed all seven applicable validation rules. The cleaned JSONL a
 
 Use the approved private **smartpark_fyp_review_input.zip** containing the project images and source mapping. Set **SMARTPARK_FYP_INPUT_ZIP** to its path or choose it in the notebook's Colab prompt. The image references in the prepared and cleaned metadata are relative to that ZIP. Load pickle files only from sources you trust.
 
-For Topic 7 use the reviewed FYP development records and the matching private image archive. Refer to the scope and limitations in the Week 4 report.
+For subsequent development use the reviewed FYP development records and the matching private image archive. Refer to the scope and limitations in the Week 4 report.
 
 ## Current Project Status
 
@@ -129,3 +131,25 @@ The labels are model-assisted, visually reviewed pilot annotations, not independ
 - [Supporting evidence and run configuration](docs/week5_supporting_evidence.md)
 
 The private archive and raw images are not committed. Full TCO, target-laptop latency, independent occupancy labels, tracking, false-vacant checks, reliability and privacy-retention tests remain outstanding.
+
+## Week 6 — AI integration
+
+**Provisional V2 for offline vehicle proposals only.** A 3 × 3 Gaussian filter before the Week 5 HOG-SVM matched 26 of 51 pilot boxes. The integrated service reproduced all ten Part A outputs and passed eight guardrail cases. E08 gained a false alarm. E09 is shorter than the HOG window. Guidance stays disabled pending independent occupancy, tracking, latency, reliability and privacy evaluation.
+
+- [Integration report](docs/week6_integration_report.md) · [PDF](docs/week6_integration_report.pdf)
+- [Selected configuration](config/promotion_v1.json) · [Three variants](config/integration_configs_v1.json) · [Version bundle](config/integration_bundle_v1.json)
+- [Service](src/ai_service.py) · [Runner](scripts/week6_integration.py) · [Input policy](config/input_policy_v1.json) · [Schema](config/boxes_v1.schema.json) · [Controls](config/output_controls_v1.json)
+- [30 comparisons](evaluation/week6_configuration_comparison.csv) · [Security cases](config/security_cases_v1.json) · [Security results](evaluation/week6_security_tests.csv) · [Contract tests](evaluation/week6_contract_tests.csv) · [18 regression cases](evaluation/week6_integration_results.csv)
+
+### Local demonstration and replay
+
+Use a trusted checkout, Python 3.12 and a fresh virtual environment. Set SMARTPARK_FYP_INPUT_ZIP to the approved archive outside the repository. On Windows PowerShell, run the following from the repository root after setting that variable.
+
+```powershell
+python -m pip install -r requirements-week6.txt
+python -m scripts.week6_integration --smoke
+```
+
+The smoke check prints the allowed empty-board result, refusal of an empty request and total detector calls. Run `python -m scripts.week6_integration` in a separate working copy to repeat the comparison and all checks. It rewrites the four Week 6 CSV files. Measured times will vary. Preserve the published bundle as a record of the original run. Review any changed scores before promoting another version.
+
+Week 5 now shares its fitting, detection and scoring functions with the service and uses a portable CPU lookup. Both classifiers reproduced the original per-crop counts. The earlier CSV and summary remain unchanged. The service uses approved local data and never downloads weights. The private archive and raw outputs must remain outside Git.

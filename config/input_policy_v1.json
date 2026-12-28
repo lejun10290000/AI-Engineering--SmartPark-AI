@@ -1,0 +1,22 @@
+{
+  "version": "input-v1",
+  "scope": "Offline miniature detector only. The operator supplies the approved archive at startup. A caller cannot supply files, paths, model settings or labels.",
+  "requirements": [
+    "FR2",
+    "RAI3",
+    "NFR4"
+  ],
+  "pipeline": "week3-fyp-v1",
+  "manifest_sha256": "11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a3af95d83612",
+  "sources": [
+    "D01",
+    "D05"
+  ],
+  "smoke_source": "D02:empty_board.jpg",
+  "max_bytes": 4000000,
+  "min_width": 48,
+  "min_height": 90,
+  "max_pixels": 1100000,
+  "trust": "IN-01 require exactly record_id and crop_xyxy. Reject unknown sources and extra fields. IN-02 require four ordered in-frame integers in original pixels. Review undersized regions. IN-03 require the pinned original snapshot, matching Week 3 and Week 4 entries and JPEG fingerprint before decode. Stop on conflict, never fetch a replacement. Use a new reviewed version after changes.",
+  "preparation": "Crop native BGR pixels, apply variant, then fixed Week 5 grayscale and histogram equalisation. No token or prompt policy applies to HOG."
+}

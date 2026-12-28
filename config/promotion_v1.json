@@ -1,0 +1,6 @@
+{
+  "version": "promotion-v1",
+  "selected": "V2",
+  "status": "PROVISIONAL",
+  "basis": "One more matched car than V1. V2 and V3 tie on aggregate and group counts. Use the smaller kernel to limit smoothing. Validate the E08 regression separately."
+}

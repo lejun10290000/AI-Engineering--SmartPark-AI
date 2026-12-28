@@ -1,0 +1,11 @@
+{
+  "version": "integration-configs-v1",
+  "factor": "Gaussian smoothing on BGR crop before the unchanged Week 5 detector. Reflect-101 border, sigma derived from kernel; 0 means bypass.",
+  "variants": {
+    "V1": 0,
+    "V2": 3,
+    "V3": 5
+  },
+  "model": "HOG-SVM v1",
+  "settings": "LinearSVC C=0.005 balanced seed=3563 max_iter=10000 dual=auto. HOG 48x96, 16x16 block, 8x8 stride/cell, 9 bins. Equalised grayscale, stride 8, scale 1.03, hit 0.15, group 1, NMS 0.25."
+}

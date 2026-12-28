@@ -1,0 +1,10 @@
+test,expected,actual,passed
+valid,True,True,True
+missing,False,False,True
+privacy,False,False,True
+range,False,False,True
+guidance,False,False,True
+invalid_class,False,False,True
+outside,INVALID_OUTPUT,INVALID_OUTPUT,True
+failure,MODEL_ERROR,MODEL_ERROR,True
+decode,IMAGE_ERROR,IMAGE_ERROR,True

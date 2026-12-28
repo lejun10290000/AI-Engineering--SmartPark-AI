@@ -1,0 +1,14 @@
+{
+  "version": "output-v1",
+  "requirements": [
+    "FR2",
+    "RAI1",
+    "RAI2",
+    "RAI3",
+    "NFR4"
+  ],
+  "rules": {
+    "OUT-01": "Validate closed schema and strictly ordered crop-local integer boxes. REVIEW and discard the entire response if invalid. No retries.",
+    "OUT-02": "Offline proposals only. Never return images, IDs, paths, free text, occupancy states, track identity or guidance. No proposal never implies vacant. Flag height below HOG window. No detections on REFUSE or REVIEW."
+  }
+}
