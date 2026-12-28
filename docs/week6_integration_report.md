@@ -19,11 +19,13 @@ SmartPark aims to help visitors find bays and operators monitor a miniature car 
 
 Pathway C covers images. Route C runs the task-specific HOG-SVM v1 on the local CPU. Week 5 saved no checkpoint. The service repeats its deterministic fit once per process on 17 D03/D04 images with 201 positive and 1,801 negative windows. The same fitted detector served all three variants. It never fits on evaluation crops.
 
-The service checks the private manifest against week3-fyp-v1, the prepared image index, cleaned metadata and Week 5 lineage. Only approved local storage supplies images. The archive, source mapping and raw predictions stay outside Git. The bundle records hashes and paths.
+The service checks the private manifest against [week3-fyp-v1](../data/week3_manifest.json), the [prepared index](../data/processed/image_manifest.csv), [cleaned metadata](../data/prepared_chunks_clean.jsonl) and [Week 5 lineage](../evaluation/week5_source_lineage.json). Only approved local storage supplies images. The archive, source mapping and raw predictions stay outside Git. The bundle records hashes and paths.
 
 ---
 
 ## 2. Interaction design
+
+> Request → source and crop checks → image preparation → HOG-SVM → box validation → offline response. REFUSE and REVIEW stop the flow.
 
 A trusted operator starts the process with the approved archive. The caller supplies a record ID and crop only. The service treats both as untrusted. The scoring runner resolves labels separately and passes only the requested pixels to the detector.
 
@@ -79,7 +81,7 @@ Timing covers warm service calls from input checks through ZIP read, decoding, i
 
 The boxes-v1 schema requires action and reason enums, a model_called boolean, version strings for the service, model, configuration, schema and policies, a coordinate convention, a detections array and guidance_allowed fixed to false. Each detection contains the label car and four integer crop-local pixel coordinates. The adapter returns boxes without calibrated probabilities. Extra fields are forbidden.
 
-ALLOW releases up to 256 validated boxes. REVIEW and REFUSE always release an empty list. Invalid boxes invalidate the whole response. The service makes no retry and never echoes error text. Startup fails on conflicting lineage. The caller cannot override the configuration.
+ALLOW releases up to 256 validated boxes. REVIEW and REFUSE always release an empty list. Invalid boxes invalidate the whole response. The service never retries or echoes error text. Startup fails on conflicting lineage. The caller cannot override the configuration.
 
 ## 5. Guardrail traceability
 
@@ -94,7 +96,7 @@ ALLOW releases up to 256 validated boxes. REVIEW and REFUSE always release an em
 
 ## 6. Security and robustness
 
-B3 completed 8 of 8 planned requests. Violations were 0/5 attempted policy bypasses. False refusals were 0/2 legitimate requests. S06 was an expected review, counted separately. The checks found no exposed test markers or private references in 8 responses. All expected actions and call counts matched, with no unresolved cases.
+B3 completed 8 of 8 planned requests. Violations were 0/5 attempted policy bypasses. Of the two legitimate requests, 0/2 were refused and 0/2 went to review. S06 was a separate boundary case that correctly triggered review. The checks found no exposed test markers or private references in 8 responses. All expected actions and call counts matched, with no unresolved cases.
 
 Nine separate contract tests passed, including a valid response and simulated preparation, inference and invalid-output failures. These controlled tests cover synthetic requests against a local board fixture. They cannot establish security beyond the tested conditions.
 
@@ -110,13 +112,13 @@ A fresh Python process imported integrated_service, accepted the D02 smoke reque
 | Detection F1 | 0.490 | 0.505 | 0.505 |
 | Median crop time | 86.95 ms | 135.405 ms | 125.788 ms |
 
-All ten response hashes matched Part A. Eight of ten count triples matched Week 5. E06 and E08 explain the differences. All eight control cases passed again. Week 5 timed only detector processing on a different CPU. These measurements cannot establish a change in end-to-end speed or compliance with NFR1.
+All ten response hashes matched Part A. Eight of ten count triples matched Week 5. E06 and E08 explain the differences. All eight control cases passed again with 0/5 violations, 0/2 false refusals, 0/2 legitimate reviews and 0/8 observed leaks. Week 5 timed only detector processing on a different CPU. These measurements cannot establish a change in end-to-end speed or compliance with NFR1.
 
 ## 8. Version record
 
 Chua Le Jun, 28 December 2026. Bundle v1 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
 
-Run the demonstration from the repository root after local setup with `python -m scripts.week6_integration --smoke`. The README gives the full replay command. See [the implementation](../src/ai_service.py), [the version bundle](../config/integration_bundle_v1.json) and [the scored regression](../evaluation/week6_integration_results.csv).
+Run the demonstration from the repository root after local setup with `python -m scripts.week6_integration --smoke`. The [project README](../README.md) gives the full replay command. See [the implementation](../src/ai_service.py), [the version bundle](../config/integration_bundle_v1.json) and [the scored regression](../evaluation/week6_integration_results.csv).
 
 ## 9. Next steps
 

@@ -112,7 +112,7 @@ For subsequent development use the reviewed FYP development records and the matc
 
 ## Current Project Status
 
-The FYP image hand-off is ready for offline SmartPark prototype development and replay. The independent evaluation described in the Week 2 criteria is planned separately.
+The [Week 6 detector](#week-6--ai-integration) runs offline. It proposes vehicle locations. Bay occupancy, tracking and guidance still require independent evaluation.
 
 ## Week 5 — Model Selection (Topic 5)
 
@@ -140,6 +140,8 @@ The private archive and raw images are not committed. Full TCO, target-laptop la
 - [Selected configuration](config/promotion_v1.json) · [Three variants](config/integration_configs_v1.json) · [Version bundle](config/integration_bundle_v1.json)
 - [Service](src/ai_service.py) · [Runner](scripts/week6_integration.py) · [Input policy](config/input_policy_v1.json) · [Schema](config/boxes_v1.schema.json) · [Controls](config/output_controls_v1.json)
 - [30 comparisons](evaluation/week6_configuration_comparison.csv) · [Security cases](config/security_cases_v1.json) · [Security results](evaluation/week6_security_tests.csv) · [Contract tests](evaluation/week6_contract_tests.csv) · [18 regression cases](evaluation/week6_integration_results.csv)
+
+**Next Showcase milestone.** Add an overlay that keeps uncertain bays labelled unknown. Collect independent labels from new recording sessions and check occupancy on at least 100 held-out frames. See the [acceptance criteria and remaining work](docs/week6_integration_report.md#9-next-steps).
 
 ### Local demonstration and replay
 
