@@ -16,7 +16,7 @@ Ratings use a 1–5 scale, where 5 means the dimension is fully evidenced for th
 
 ## 2. Validation and Data-Defect Findings
 
-The original run used Pandera for seven checks. The 28 December verification replay used the same seven predicates with pandas because Pandera was unavailable locally. Both runs produced the same validation totals. The denominators are the number of records to which each rule applies.
+The original run used Pandera for seven checks. The 28 December verification replay used the same seven predicates with pandas because Pandera was unavailable locally. Both runs produced the same validation totals. The revised notebook requires Pandera and checks both Week 3 indexes before validation. The revised predicates and exports were rechecked locally with pandas. A fresh Pandera run of this version is pending. The denominators are the number of records to which each rule applies.
 
 | Rule | Condition | Why this rule? / Failure detected | Failures | Decision |
 |---|---|---|---:|---|
@@ -90,3 +90,19 @@ Reviewed manifest SHA-256: 11b270f4d4fb7c97cb81463505881cab037f497c514ad2a2f0e2a
 **GO for offline SmartPark prototype development and replay.** All **285** candidates passed their applicable file, provenance and metadata rules. The data covers the 24 bays, has intact consecutive windows, preserves both definite and unknown states, and includes reviewed detector-pilot annotations. The cleaned JSONL and pickle matched at **285 records** on reload. The revised public files contain only record ID, relative path, image hash, record type, source alias and review manifest hash. Full annotations, status histories and vehicle positions stay in the approved archive. These are the reviewed development inputs for the next stage. Use newly held-out, independently labelled sessions for the formal Week 2 performance and safety tests.
 
 See the [Week 3 lineage manifest](../data/week3_manifest.json), [clean JSONL](../data/prepared_chunks_clean.jsonl), [clean pickle](../data/chunks_clean.pkl), [validation summary](week4_validation_summary.csv) and [coverage plot](week4_coverage_by_source.png).
+
+## Exceptions and limits of inspection
+
+The [warning register](week4_warning_review.csv) separates observations requiring judgement from failed schema checks. The categories overlap. For example, a lost alignment frame contributes 24 unknown states. A well-formed box may still miss a car and a valid track ID can follow the wrong vehicle. The reviewed frames illustrate those risks without establishing a dataset-wide error rate.
+
+The weakest evidence is for safe vacancy decisions under obstruction. Unknown states account for 1,972 of 4,800 observations (41.1%). Nine negative detector images and five replay sessions give limited coverage of empty scenes and lighting changes. Collect independent labels across whole held-out sessions, including transitions, obstruction and recovery. Report abstention alongside occupancy error before expanding use.
+
+## Validation provenance
+
+The archived Pandera run and the revised notebook use the same validation cell and private manifest. The archived cell produced the following output.
+
+~~~text
+0 rule flags and 0 quarantined records.
+~~~
+
+The validation cell's SHA-256 is `0dc4e60e96499bf94385df532961cd8a5e6c189ff213933543c1639e7b7283ac` after joining the notebook source lines. This comparison covers the seven rules only. It does not certify a new Pandera execution of the revised setup, input checks or export cells.

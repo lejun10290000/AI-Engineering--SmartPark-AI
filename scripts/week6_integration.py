@@ -2,6 +2,7 @@
 import csv
 import json
 import os
+from pathlib import Path
 import statistics
 import time
 from zipfile import ZipFile
@@ -11,7 +12,8 @@ from scripts import week5_model_selection as baseline
 from src.ai_service import (Detector, CONFIG, INPUT, ROOT, digest, read_json,
                             output_check, SCHEMA)
 
-OUT = ROOT / "evaluation"
+INPUT_DIR = ROOT / "evaluation"
+OUT = Path(os.environ.get("SMARTPARK_RUN_DIR", ROOT / "runs" / "week6"))
 SMOKE = dict(record_id=INPUT["smoke_source"], crop_xyxy=[0, 0, 520, 1015])
 
 
@@ -22,6 +24,7 @@ def check(ok, message):
 
 def write(name, rows):
     # Keep row-level label counts and raw proposal counts in memory.
+    OUT.mkdir(parents=True, exist_ok=True)
     private = {"tp", "fp", "fn", "proposals"}
     rows = [{k: v for k, v in row.items() if k not in private} for row in rows]
     with (OUT / f"week6_{name}.csv").open("w", encoding="utf8", newline="") as stream:
@@ -32,7 +35,7 @@ def write(name, rows):
 
 
 def cases(path):
-    test_file = OUT / "week5_private_eval.json"
+    test_file = INPUT_DIR / "week5_private_eval.json"
     items = baseline.load_cases(test_file)
     with ZipFile(path) as archive:
         raw = archive.read("manifest.json")
@@ -71,7 +74,7 @@ def timed(call, payload, detector):
 
 def evaluate(call, detector, items):
     rows = []
-    with (OUT / "week5_evaluation_results.csv").open(encoding="utf8") as stream:
+    with (INPUT_DIR / "week5_evaluation_results.csv").open(encoding="utf8") as stream:
         prior = {r["item_id"]: r for r in csv.DictReader(stream) if r["candidate"] == "hog_svm"}
     for key, group, payload, truth in items:
         row, result = timed(call, payload, detector)
@@ -163,6 +166,21 @@ def contract_tests(call, detector):
     check(all(r["passed"] for r in rows), "Contract regression")
 
 
+def supplementary(call, detector):
+    """Two disjoint crops of the approved empty board, outside the ten-item set."""
+    rows = []
+    for key, box in (("N01", [0, 0, 520, 1015]), ("N02", [520, 0, 1040, 1015])):
+        row, result = timed(call, dict(record_id=INPUT["smoke_source"], crop_xyxy=box), detector)
+        ok = (row["format_ok"] and row["model_calls"] == 1 and
+              row["action"] == "ALLOW" and not result["guidance_allowed"])
+        row.update(item_id=key, window_eligible=int(box[2]-box[0] >= 48 and box[3]-box[1] >= 96),
+                   valid_run=int(ok), empty_output=int(not result["detections"]) if ok else "")
+        rows.append(row)
+    write("supplementary_controls", rows)
+    check(all(r["valid_run"] and r["window_eligible"] for r in rows), "Invalid negative test")
+    return rows
+
+
 def finish():
     import subprocess
     import sys
@@ -183,6 +201,7 @@ def finish():
         row["same_output_as_A3"] = int(old["safe_output_sha256"] == row["safe_output_sha256"])
     second = security(integrated_service, detector)
     write("integration_results", scored + second)
+    supplementary(integrated_service, detector)
     print("C2", summary(scored), "Security passes:", sum(r["pass_test"] for r in second))
     check(all(r["pass_test"] for r in first+second), "Control regression")
     check(all(r["scored"] and r["same_output_as_A3"] for r in scored), "Review detector drift")

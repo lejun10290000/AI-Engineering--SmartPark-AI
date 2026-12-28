@@ -1,0 +1,5 @@
+rule,observed,unit,decision,rationale
+Lost alignment,23,frames of 200,Retain for abstention tests,All 24 bays must remain unknown during loss of alignment
+Unknown state,1972,bay observations of 4800,Exclude from reference truth,Visibility and dwell cannot be inferred from the state alone
+Empty annotation,9,images of 85,Retain as pilot negatives,Negative examples help diagnose false alarms and need independent confirmation
+R05 frame 297,1,reviewed example,Retain for qualitative review,Hand obstruction is real and a schema cannot assess visibility

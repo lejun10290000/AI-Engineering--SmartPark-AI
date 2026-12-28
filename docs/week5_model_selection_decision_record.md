@@ -1,6 +1,6 @@
 # SmartPark AI model selection
 
-Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 5  |  Version 1.4  |  28 December 2026
+Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 5  |  Version 1.5  |  28 December 2026
 
 > Use HOG with a linear SVM for offline development. It found four more cars than Random Forest and took about one eighth of the time per crop. The full parking system remains on hold.
 
@@ -28,23 +28,25 @@ The original experiment ran on 20 December 2026. All candidates target car bound
 
 | Candidate | Implementation and evidence | Status |
 |---|---|---|
-| A. HOG-SVM v1 | SmartPark uses OpenCV HOG and scikit-learn LinearSVC on the local CPU. A sliding window produces proposals. | 10 of 10 scored |
-| B. HOG-RF v1 | SmartPark uses the same training features and scikit-learn RandomForestClassifier with multi-scale windows. | 10 of 10 scored |
-| C. RT-DETR | PekingU/rtdetr_r50vd by Yian Zhao and Sangbum Choi. The proposed local adapter retains car detections. The weight revision remains unverified. | Not tested |
+| A. HOG-SVM v1 (R, L) | SmartPark uses OpenCV HOG and scikit-learn LinearSVC on the local CPU. A sliding window produces proposals. | 10 of 10 scored |
+| B. HOG-RF v1 (R, L) | SmartPark uses the same training features and scikit-learn RandomForestClassifier with multi-scale windows. | 10 of 10 scored |
+| C. RT-DETR (M) | PekingU/rtdetr_r50vd by Yian Zhao and Sangbum Choi. The proposed local adapter retains car detections. The weight revision remains unverified. | Not tested |
 
-The package index could not resolve the Transformers download on 20 December. No weights were fetched. The [access record](../docs/week5_access_attempt.md) documents the failure and recovery plan. Run the [optional adapter](../scripts/week5_run_rtdetr.py) in an approved environment and record the revision before comparing it.
+Access failed on 20 and 28 December. No weights were fetched. The [access record](../docs/week5_access_attempt.md) documents the failure and recovery plan. Run the [optional adapter](../scripts/week5_run_rtdetr.py) in an approved environment and record the revision before comparing it.
 
 ## 4. Seven engineering criteria
 
+R = [runner](../scripts/week5_model_selection.py), T = [test summary](../evaluation/week5_evaluation_summary.json), L = library sources on p. 5, M = [model and access record](../docs/week5_access_attempt.md).
+
 | Criterion | A and B | C |
 |---|---|---|
-| Data handling | Local CPU. Private images remain in approved storage. | Local execution proposed. |
-| Origin and licence | OpenCV, Apache-2.0. Scikit-learn, BSD 3-Clause. Retain notices. | Apache-2.0 on the model card. |
-| Quality and speed | A had higher recall. B had higher F1 and precision. | No comparable local result. |
-| Functionality | Both return car boxes only. | Requires a car-class filter. |
-| Deployment | A uses OpenCV scanning. B scores three window sizes. | Needs PyTorch and model files. |
-| Cost | No hosted fee. Total cost remains unverified. | Runtime cost unknown. |
-| Engineering effort | Shared training code. B adds a probability cutoff and window loop. | Verify checkpoint and class mapping. |
+| Data handling (R, M) | Local CPU. Private images remain in approved storage. | Local execution proposed. |
+| Origin and licence (L, M) | OpenCV, Apache-2.0. Scikit-learn, BSD 3-Clause. Retain notices. | Apache-2.0 on the model card. |
+| Quality and speed (T, M) | A had higher recall. B had higher F1 and precision. | No comparable local result. |
+| Functionality (R, M) | Both return car boxes only. | Requires a car-class filter. |
+| Deployment (R, M) | A uses OpenCV scanning. B scores three window sizes. | Needs PyTorch and model files. |
+| Cost (T, M) | No hosted fee. Total cost remains unverified. | Runtime cost unknown. |
+| Engineering effort (R, M) | Shared training code. B adds a probability cutoff and window loop. | Verify checkpoint and class mapping. |
 
 ---
 
@@ -58,7 +60,7 @@ The package index could not resolve the Transformers download on 20 December. No
 | H4. NFR2 and RAI1 | Pending independent occupancy labels. The target is macro-F1 of at least 0.90 with zero false vacancies in at least 100 occupied observations. |
 | H5. NFR1 | Pending full-system timing. The 95th percentile must be at most two seconds over at least 100 frames on target hardware. |
 
-A and B qualified for the pilot. The proposal stage prioritises finding more cars and keeping latency manageable. Later tests must measure the cost of false alarms on tracking and occupancy.
+A and B qualified for the pilot. Rank by S1, higher recall, then S2, lower median detector latency. Later tests must measure the cost of false alarms on tracking and occupancy.
 
 ## 6. Private evaluation design
 
@@ -113,9 +115,9 @@ Reopen the comparison if RT-DETR becomes available, permissions change, or the a
 
 ## 10. Version and evidence register
 
-Chua Le Jun, 28 December 2026. Version 1.4 preserves the original selection results and adds a separate local replay. All 20 candidate and crop pairs reproduced the original TP, FP and FN counts. The SHA-256 column identifies the replay predictions. Original prediction coordinates were not retained, so the fingerprints cannot establish exact coordinate equality with the first run.
+Chua Le Jun, 28 December 2026. Version 1.5 retains original totals and timings. RF misses on E03 and E05 now score zero. Only empty pairs have undefined F1. All 20 candidate and crop pairs reproduced the original TP, FP and FN counts. The SHA-256 column identifies the replay predictions. Original prediction coordinates were not retained, so the fingerprints cannot establish exact coordinate equality with the first run.
 
-The [per-item CSV](../evaluation/week5_evaluation_results.csv) preserves original F1 and latency. The [original totals](../evaluation/week5_evaluation_summary.json), [replay environment and timing](../evaluation/week5_verification.json), [runner](../scripts/week5_model_selection.py) and [reproduction guide](../notebooks/week5_model_selection.md) document the two runs. The public exports omit label coordinates, raw predictions and per-item reference counts.
+The [per-item CSV](../evaluation/week5_evaluation_results.csv) matches the [executed notebook](../notebooks/week5_model_selection.ipynb) on scores and fingerprints. The [original totals](../evaluation/week5_evaluation_summary.json), [replay environment and timing](../evaluation/week5_verification.json), [runner](../scripts/week5_model_selection.py) and [reproduction guide](../notebooks/week5_model_selection.md) document the two runs. The public exports omit label coordinates, raw predictions and per-item reference counts.
 
 ### Source record
 

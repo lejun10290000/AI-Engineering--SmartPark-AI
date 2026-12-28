@@ -4,6 +4,44 @@
 
 This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 6, including a tested offline vehicle-detection service.
 
+**Current result** · The provisional V2 detector matched 26 of 51 pilot vehicles. Its pooled F1 is 0.505. This is an offline experiment. Occupancy, tracking and driver guidance remain on hold.
+
+## Assessment guide
+
+| Week | Notebook or document | Colab | Evidence |
+|---|---|---|---|
+| 1 | [Observations](docs/week1_observation_sheet.md) | — | [System map](docs/week1_system_map.png) · [Scope](docs/week1_project_scope.md) |
+| 2 | [Requirements](docs/week2_requirements.md) | — | [Architecture](docs/week2_architecture_decisions.md) · [Acceptance tests](docs/week2_evaluation_criteria.md) |
+| 3 | [Pipeline](notebooks/week3_pipeline.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week3_pipeline.ipynb) | [285 references](data/week3_manifest.json) |
+| 4 | [Data quality](notebooks/week4_quality.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week4_quality.ipynb) | [Quality report](docs/week4_data_quality_report.md) · [Warning review](docs/week4_warning_review.csv) |
+| 5 | [Model selection](notebooks/week5_model_selection.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week5_model_selection.ipynb) | [Decision PDF](docs/week5_model_selection_decision_record.pdf) · [20 scores](evaluation/week5_evaluation_results.csv) |
+| 6 | [AI integration](notebooks/week6_ai_integration.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week6_ai_integration.ipynb) | [Report PDF](docs/week6_integration_report.pdf) · [18 cases](evaluation/week6_integration_results.csv) |
+
+Weeks 3, 5 and 6 include saved local outputs. Weeks 5 and 6 ran on a local CPU using the [verification libraries](evaluation/week5_verification.json). Their charts and checks are visible without the private archive. Hosted Colab execution has not been verified. The Week 4 notebook now requires Pandera. Its seven rules were checked separately with pandas on the approved snapshot. RT-DETR remains [untested](docs/week5_access_attempt.md).
+
+## Verify without the private archive
+
+From the repository root, use Python 3.12. The first command only needs the standard library. The test suite also checks synthetic inputs and notebook structure.
+
+~~~bash
+python -m scripts.verify_public_evidence
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+~~~
+
+Only use an approved environment for private replays. Keep the archive, any joined labels and raw predictions outside Git. Earlier commits may contain more detailed metadata. See the [publication rules](docs/public_evidence.md).
+
+## Weekly Progress
+
+| Week | Focus | Deliverable | Status |
+|------|-------|-------------|--------|
+| W1 | Project framing and system map | Part A observation evidence, Part B system map and individual Part C project scope | Reflection deferred |
+| W2 | Requirements, evaluation and V1 architecture | Requirements specification, evaluation criteria, architecture diagram, ADR and traceability | Complete |
+| W3 | FYP data inventory, preparation and V1 pipeline | Executed notebook, inventory, decisions, diagram and verified data hand-off | 285 records prepared |
+| W4 | FYP data quality and responsible data practices | Pandera notebook, cleaned exports, validation evidence and quality report | Offline GO, fresh Pandera rerun pending |
+| W5 | Model selection | Compared HOG-SVM and HOG-Random Forest | Provisional SVM |
+| W6 | AI integration | Controlled detection service, regression tests and integration report | V2 offline only |
+
 ## Problem Statement
 
 Drivers in busy parking facilities may spend time searching for available parking spaces, while parking operators need an efficient way to monitor occupancy. Computer vision can analyse camera images to identify occupied and vacant bays and track vehicles through a parking layout. This project will investigate these capabilities in a controlled miniature parking prototype, not a live shopping-centre deployment.
@@ -56,17 +94,6 @@ The image datasets are intended for computer-vision experiments. The papers are 
 
 Prepare a labelled set of parking images or video frames. Evaluate occupancy-detection accuracy, vehicle-tracking consistency, guidance correctness and response time. Report the testing conditions and limitations.
 
-## Weekly Progress
-
-| Week | Focus | Deliverable | Status |
-|------|-------|-------------|--------|
-| W1 | Project framing and system map | Part A observation evidence, Part B system map and individual Part C project scope | Complete |
-| W2 | Requirements, evaluation and V1 architecture | Requirements specification, evaluation criteria, architecture diagram, ADR and traceability | Complete |
-| W3 | FYP data inventory, preparation and V1 pipeline | Executed notebook, inventory, decisions, diagram and verified data hand-off | 285 records prepared |
-| W4 | FYP data quality and responsible data practices | Executed notebook, cleaned exports, validation evidence and quality report | GO for offline development and replay |
-| W5 | Model selection | Compared HOG-SVM and HOG-Random Forest | Provisional SVM |
-| W6 | AI integration | Controlled detection service, regression tests and integration report | V2 offline only |
-
 ## Week 1 — Project Framing and System Map
 
 - [Part A observation sheet](docs/week1_observation_sheet.md)
@@ -90,7 +117,7 @@ The Week 2 documents connect the project objectives to functional, non-functiona
 
 The Computer Vision pathway prepares actual FYP miniature-parking data. It verified the image fingerprints and retained original JPEG geometry and time alignment for **85 detector-pilot images and 200 replay frames**. Repeating the pipeline reproduced all 285 ordered references.
 
-- [Executed pipeline notebook](notebooks/week3_pipeline.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/main/notebooks/week3_pipeline.ipynb)
+- [Executed pipeline notebook](notebooks/week3_pipeline.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week3_pipeline.ipynb)
 - [Data inventory](docs/week3_data_inventory.md) and [pipeline decisions](docs/week3_pipeline_decisions.md)
 - [Pipeline diagram](docs/week3_pipeline_diagram.png) and [editable Draw.io source](docs/week3_pipeline_diagram.drawio)
 - [Part B index](data/processed/image_manifest.csv), [Part C run output](data/pipeline_v1/images/image_manifest.csv), [lineage manifest](data/week3_manifest.json) and [V1 pipeline run manifest](data/pipeline_v1/images/pipeline_manifest.json)
@@ -99,14 +126,14 @@ The Computer Vision pathway prepares actual FYP miniature-parking data. It verif
 
 The FYP review passed all seven applicable validation rules. The public JSONL and pickle both reloaded with **285 matching references**. The public indexes omit individual box counts, car coordinates, bay states and tracks. Authorised code resolves labels in memory from the private archive. The decision is **GO for offline prototype development and replay**. Formal accuracy and safety evaluation requires independent labels and new held-out recordings.
 
-- [Executed quality notebook](notebooks/week4_quality.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/main/notebooks/week4_quality.ipynb)
+- [Quality notebook with required Pandera validation](notebooks/week4_quality.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week4_quality.ipynb)
 - [Data quality and governance report](docs/week4_data_quality_report.md)
 - [Validation rules](docs/week4_validation_summary.csv), [validation failures](docs/week4_validation_failures.csv), [duplicate review](docs/week4_duplicate_review.csv) and [coverage chart](docs/week4_coverage_by_source.png)
 - [Cleaned JSONL](data/prepared_chunks_clean.jsonl), [cleaned pickle](data/chunks_clean.pkl) and [review summary](docs/week4_fyp_review_summary.json)
 
 ### Rerun the notebooks
 
-Run Week 3 and Week 4 with local Python or an approved Colab runtime. Both notebooks validate the original private records before writing public references. Check [the export rules](docs/public_evidence.md) before publishing new results.
+Install requirements-dev.txt with Python 3.12 for local notebook work. Run Week 3 and Week 4 with local Python or an approved Colab runtime. Both notebooks validate the original private records before writing public references. Check [the export rules](docs/public_evidence.md) before publishing new results.
 
 Use the approved private **smartpark_fyp_review_input.zip** containing the project images and source mapping. Set **SMARTPARK_FYP_INPUT_ZIP** to its path or choose it in the notebook's Colab prompt. The image references in the prepared and cleaned metadata are relative to that ZIP. Load pickle files only from sources you trust.
 
@@ -122,12 +149,12 @@ The [Week 6 detector](#week-6--ai-integration) runs offline. It proposes vehicle
 
 The labels are model-assisted, visually reviewed pilot annotations, not independent ground truth. The ten crops are derived from five source frames across D01/D05. These are vehicle-detection results, not parking-bay occupancy macro-F1 or tracking results.
 
-- [Model Selection Decision Record v1.4](docs/week5_model_selection_decision_record.md) · [PDF](docs/week5_model_selection_decision_record.pdf)
+- [Model Selection Decision Record v1.5](docs/week5_model_selection_decision_record.md) · [PDF](docs/week5_model_selection_decision_record.pdf)
 - [10-item evaluation specification with private label references](evaluation/week5_private_eval.json)
 - [Source lineage / SHA-256 evidence](evaluation/week5_source_lineage.json)
 - [Per-item scores and prediction fingerprints](evaluation/week5_evaluation_results.csv) · [Original totals](evaluation/week5_evaluation_summary.json) · [Verification replay of the same items](evaluation/week5_verification.json)
 - [HOG-SVM / Random Forest runner](scripts/week5_model_selection.py)
-- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** because package-index DNS access failed
+- [Optional RT-DETR runner](scripts/week5_run_rtdetr.py) — **Not Tested** because both access attempts were blocked
 - [Colab/local notebook](notebooks/week5_model_selection.ipynb) and [reproduction guide](notebooks/week5_model_selection.md)
 - [RT-DETR access attempt and recovery plan](docs/week5_access_attempt.md)
 - [Supporting evidence and run configuration](docs/week5_supporting_evidence.md)
@@ -135,6 +162,8 @@ The labels are model-assisted, visually reviewed pilot annotations, not independ
 The private archive and raw images are not committed. Full TCO, target-laptop latency, independent occupancy labels, tracking, false-vacant checks, reliability and privacy-retention tests remain outstanding.
 
 ## Week 6 — AI integration
+
+- [Executed Week 6 notebook](notebooks/week6_ai_integration.ipynb) · [Supplementary empty-board checks](evaluation/week6_supplementary_controls.csv)
 
 **Provisional V2 for offline vehicle proposals only.** A 3 × 3 Gaussian filter before the Week 5 HOG-SVM matched 26 of 51 pilot boxes. The integrated service reproduced all ten Part A outputs and passed eight guardrail cases. E08 gained a false alarm. E09 is shorter than the HOG window. Guidance stays disabled pending independent occupancy, tracking, latency, reliability and privacy evaluation.
 
@@ -154,8 +183,14 @@ python -m pip install -r requirements-week6.txt
 python -m scripts.week6_integration --smoke
 ```
 
-The smoke check prints the allowed empty-board result, refusal of an empty request and total detector calls. Run `python -m scripts.week6_integration` in a separate working copy to repeat the comparison and all checks. It rewrites the four Week 6 CSV files. Measured times will vary. Preserve the published bundle as a record of the original run. Review any changed scores before promoting another version.
+The smoke check prints the allowed empty-board result, refusal of an empty request and total detector calls. Run `python -m scripts.week6_integration` to repeat the comparison and checks. New CSVs go to runs/week6 by default. Set SMARTPARK_RUN_DIR to use another destination. Measured times will vary. Preserve the published bundle as a record of the original run. Review any changed scores before promoting another version.
 
 Week 5 now shares its fitting, detection and scoring functions with the service and uses a portable CPU lookup. Both classifiers reproduced the original per-crop counts. The original aggregate metrics and latencies are preserved. The public CSVs omit per-case box counts. The Week 5 fingerprints were computed during verification. The [bundle](config/integration_bundle_v1.json) distinguishes original measurements from the verification environment. The service uses approved local data and never downloads weights. The private archive and raw outputs must remain outside Git.
 
 Run `python -m scripts.verify_public_evidence` from the repository root to check the published references, score coverage and bundle hashes without access to the private archive. Use Python 3.12.
+
+## Next checks
+
+1. Rerun the updated Week 4 notebook with Pandera and compare the seven-rule summary.
+2. If model access is approved and available, evaluate RT-DETR on the same ten cases and record the checkpoint revision.
+3. Review the E08 false alarm and obtain independent occupancy and tracking labels for the [Week 2 acceptance tests](docs/week2_evaluation_criteria.md). Preserve unknown states and keep guidance disabled.

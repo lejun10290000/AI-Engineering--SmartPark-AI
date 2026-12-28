@@ -41,7 +41,7 @@ A trusted operator starts the process with the approved archive. The caller supp
 
 The record_id string must resolve to one of five audited D01/D05 sources or the D02 smoke fixture. The crop_xyxy array holds four ordered integers in original pixels. The right and bottom edges are exclusive. The policy limits the JPEG to 4,000,000 bytes and the decoded frame to 1,100,000 pixels. Crops must be at least 48 by 90 pixels to retain the original evaluation set.
 
-> E09 is only 90 pixels tall. A 96-pixel HOG window cannot fit at native scale. The service flags SHORT_WINDOW, and the empty result carries little evidence about false alarms.
+> E09 is only 90 pixels tall. A 96-pixel HOG window cannot fit at native scale. SHORT_WINDOW records an adapter call. It returns no boxes before native scanning. This is weak evidence about false alarms.
 
 ### Fixed detector settings
 
@@ -116,12 +116,14 @@ All ten response hashes matched Part A. Eight of ten count triples matched Week 
 
 ## 8. Version record
 
-Chua Le Jun, 28 December 2026. Bundle v1 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
+Chua Le Jun, 28 December 2026. Bundle v1 revision 1.2 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The original Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
 
 Run the demonstration from the repository root after local setup with `python -m scripts.week6_integration --smoke`. The [project README](../README.md) gives the full replay command. See [the implementation](../src/ai_service.py), [the version bundle](../config/integration_bundle_v1.json) and [the scored regression](../evaluation/week6_integration_results.csv).
+
+The [executed notebook](../notebooks/week6_ai_integration.ipynb) matched 30 comparison and 18 regression hashes. [N01 and N02](../evaluation/week6_supplementary_controls.csv) cover disjoint 520 × 1015 regions of one empty board. Neither produced proposals. They are separate from the ten original cases.
 
 ## 9. Next steps
 
 **System acceptance remains on hold.** Chua Le Jun will add a bay overlay that preserves unknown states, then collect independent session-separated labels. Test at least 100 held-out frames for occupancy macro-F1 of 0.90 or higher and 100 occupied observations with zero false vacancies. Check 20 clips for at least 90% track association and zero guidance from unconfirmed tracks.
 
-Before guidance, verify 95% correct transitions, 19/20 correct layout scenarios with zero occupied recommendations, p95 at most two seconds across 100 frames, 19/20 reliable runs and a 100-file privacy review. Keep all guidance disabled until these checks pass.
+Before guidance, verify 95% correct transitions, 19/20 correct layout scenarios with zero occupied or unknown recommendations, p95 at most two seconds across 100 frames, 19/20 reliable runs and a 100-file privacy review. Keep all guidance disabled until these checks pass.

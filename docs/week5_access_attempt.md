@@ -21,3 +21,7 @@ Run `scripts/week5_run_rtdetr.py` in an internet-enabled local environment or ap
 ## Documentary evidence
 
 The [official PekingU/rtdetr_r50vd model card](https://huggingface.co/PekingU/rtdetr_r50vd) documents RT-DETR object detection and Apache-2.0. Documentary eligibility is not a completed execution.
+
+## Follow-up on 28 December 2026
+
+The local environment blocked package access and the model configuration request to https://huggingface.co/PekingU/rtdetr_r50vd/resolve/main/config.json with Windows socket error 10013. The required runtime and checkpoint were unavailable. Zero cases were attempted. No private image was transferred. The [Week 5 notebook](../notebooks/week5_model_selection.ipynb) includes an opt-in run for an approved environment.

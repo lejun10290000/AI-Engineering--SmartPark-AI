@@ -1,0 +1,3 @@
+config,model,service,policy,controls,schema,status,model_calls,action,reason,format_ok,safe_output_sha256,service_ms,api_fee_usd,total_cost,failure,item_id,window_eligible,valid_run,empty_output
+V2,HOG-SVM v1,service-v1,input-v1,output-v1,boxes-v1,COMPLETED,1,ALLOW,PROPOSALS_ONLY,1,9b56689f9188c4bba85c5b73c27f8f048ddd3b80d4689b233e5d538dc22057de,108.432,0,N.V.,,N01,1,1,1
+V2,HOG-SVM v1,service-v1,input-v1,output-v1,boxes-v1,COMPLETED,1,ALLOW,PROPOSALS_ONLY,1,9b56689f9188c4bba85c5b73c27f8f048ddd3b80d4689b233e5d538dc22057de,112.081,0,N.V.,,N02,1,1,1

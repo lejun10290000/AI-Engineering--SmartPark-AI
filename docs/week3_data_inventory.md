@@ -36,3 +36,20 @@ The pipeline retains each source image's original bytes and geometry. The replay
 | V1 execution and repeatability evidence | [pipeline_manifest.json](../data/pipeline_v1/images/pipeline_manifest.json) |
 
 Two executions on the same bundle produced the same **285 ordered records** and fingerprints. The Week 4 review uses the identical underlying input manifest.
+
+## Per-source register
+
+Chua Le Jun maintains the private source mapping for this project. Each alias below uses the same restricted lab permission and pipeline version **week3-fyp-v1**. Capture dates refer to source capture, not the export date. Dimensions are decoded JPEG pixels. The [prepared index](../data/processed/image_manifest.csv) links each original ZIP member to its SHA-256. The [second index](../data/pipeline_v1/images/image_manifest.csv) independently reproduces those rows.
+
+| Alias | Role | Rows | Capture date | Observed width × height |
+|---|---|---:|---|---|
+| D01 | Detector pilot | 2 | Unavailable | 1070 × 1015 |
+| D02 | Detector pilot | 5 | Unavailable | 1040 × 1015, 640 × 640 |
+| D03 | Detector pilot | 12 | Unavailable | 1040 × 1015, 640 × 640 |
+| D04 | Detector pilot | 63 | Unavailable | 1040 × 1015, 470 × 700, 640 × 640 |
+| D05 | Detector pilot | 3 | Unavailable | 1040 × 1015 |
+| R01 | Replay | 40 | 2026-11-19 | 1920 × 1080 |
+| R02 | Replay | 40 | 2026-11-20 | 1920 × 1080 |
+| R03 | Replay | 40 | 2026-11-20 | 1920 × 1080 |
+| R04 | Replay | 40 | 2026-11-21 | 1920 × 1080 |
+| R05 | Replay | 40 | 2026-11-21 | 1920 × 1080 |

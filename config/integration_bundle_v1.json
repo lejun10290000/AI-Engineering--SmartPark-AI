@@ -46,21 +46,21 @@
   },
   "hash_format": "SHA-256 of UTF-8 files with CRLF normalised to LF",
   "sha256": {
-    "scripts/week5_model_selection.py": "317f4d4be13e9e81274eba34b3983c655ba543492b4836e793fc7f02c7c30749",
-    "scripts/week6_integration.py": "8728fec3f854b942f0e4d2e54a9c6dd51de15376e688ee4d301c3b648d4c71a0",
+    "scripts/week5_model_selection.py": "3d0be8aba1184b5590ca477417b8c3f90397131e0d6f413191bcf6da2e4b14f1",
+    "scripts/week6_integration.py": "d632c4e734be3e09c6d21fbfcaec60579ac62f7515b7b8862b2b37610c3a2b90",
     "src/ai_service.py": "0cc4212ba8a8bedbe1e8c8d4691d07f53298cf7b862f2c50240f00e1d9ff46f0",
     "requirements-week6.txt": "e473579791f610bd8693f8996614938aeddfef954b52ae2efefaf2738a89cc83",
-    "docs/week2_requirements.md": "cccd4c60b3db5398109e40ee4dec5648a2f8d12b4169efa21583f95e61bcae0e",
-    "docs/week2_evaluation_criteria.md": "4aff90a5557294c8a93371887bdcbf5c345b56e07191b36ec1509f2ec7c7c81d",
-    "docs/week2_architecture_decisions.md": "750e8382a43360a929c5567c866079ac024a9bdab7aef2f7b81c40ee128b1004",
-    "docs/week4_data_quality_report.md": "e2f3c15959307dffe8d166928098f5f5e553d23b8731f4ad52c21d3f4288f244",
-    "docs/week5_model_selection_decision_record.md": "9ea78af3602a3bb41c76314782c7d2db98386e6603c868ca7b5fed512cdedb00",
-    "data/week3_manifest.json": "a879fc7b639feade49352c751482b8c6cab80ebf75da8a7ae29e128b53c5b354",
+    "docs/week2_requirements.md": "cc40b57f5bd9d954ad7beb182f14e0e966acbc2a5466a6b650f28152715a36c7",
+    "docs/week2_evaluation_criteria.md": "6455c667cca8d9cebade0ace073888aae1d390fcaeb5433ec967ac6026664fda",
+    "docs/week2_architecture_decisions.md": "82ec5b30a4f596a73c378c231bd80851fb5d10a38790f281999bf68a2171bff2",
+    "docs/week4_data_quality_report.md": "7ddfcc7244b75d4b08bcb746ac794179f557843207426013c636f99a2119bf2c",
+    "docs/week5_model_selection_decision_record.md": "b9f36baad711b10518d1ef2534e9b470aa169e7eaa624fbc0acef3ffa12988e8",
+    "data/week3_manifest.json": "7fbf7ee2a42eb34218a2a6d829060bb40a656d8c5dd97fbceaf529119603ff05",
     "data/processed/image_manifest.csv": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
     "data/prepared_chunks_clean.jsonl": "f91fbca2d9cc96daa625442faed764b3678a84334b0ed80659e419af6cdf8d1d",
     "evaluation/week5_private_eval.json": "1435fd80f2ce23ec3b4b847fafc99d2cdb8653afb1b5d5f692b9781ff305f5a5",
     "evaluation/week5_source_lineage.json": "ae84aab0227f320366e0f0885cb957d4b4306e4ff95cb5954a229511b656f83c",
-    "evaluation/week5_evaluation_results.csv": "dcbf481ab922f959efcb69155661bd8e2424ba306279369018a836370cc8fc89",
+    "evaluation/week5_evaluation_results.csv": "8179c5c231612d66d5c52052b36ee5aa5b008db397c1ebf74aa4114292eb8e86",
     "config/boxes_v1.schema.json": "51e3329e6471040e8946f6e49bd43bc82d292f238d320d358392ff6abaa2818c",
     "config/input_policy_v1.json": "a96faa84b74dced97df5d00f9229bf8b0466055d2460fa8d46a504881dfe0828",
     "config/integration_configs_v1.json": "2dbff29d924fbb1d9b832c83ab335a69affb6e749631bb4baa8d16d2e954e337",
@@ -74,10 +74,17 @@
     "data/pipeline_v1/images/image_manifest.csv": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
     "data/pipeline_v1/images/pipeline_manifest.json": "695b869c8b2eae92f19914d9d3a4fa2700aa1f5aa84886fc8de796e62e9b776d",
     "evaluation/week5_verification.json": "18611fe419d1d066056cd97a29d50ed8eb3ab9ad748078f5242e5053b1c32c88",
-    "docs/public_evidence.md": "ed545d95cd1d7d18ea2c8655131ffca4dc1249d0c3ed14a9854cf8d8ed24a313"
+    "docs/public_evidence.md": "ed545d95cd1d7d18ea2c8655131ffca4dc1249d0c3ed14a9854cf8d8ed24a313",
+    "docs/week6_integration_report.md": "9baf23b036f124d35fffd6fc27844786d0abdbf3b8c7e7791824f28793743a49",
+    "docs/week4_warning_review.csv": "aeb54ae9e823857412f026912659bb48657d5b3a23578529bedbcd24e0a3d72d",
+    "evaluation/week6_supplementary_controls.csv": "e45129f57260ffa244d22098cf2124c5fd3ae6295569a951a06ac154e51c8802",
+    "notebooks/week5_model_selection.ipynb": "01b1ac3b40412fda629197040b0c7b4409a450c06e9d8363b0d67e450fc94bf6",
+    "notebooks/week6_ai_integration.ipynb": "b12df7bce892c0369735de53462ce288d696abd2ba61ff1c0e64e932a2d77776",
+    "scripts/verify_public_evidence.py": "38b04afa4f9b20e60f922b6db79fe65ceef33eafd39db4d2f83af50415344e47",
+    "requirements-dev.txt": "004ede4f1ac61431f72fd49dd6977aab3ed9b79f1e8ffd57eea3794d2e4b09fa"
   },
-  "revision": "1.1",
-  "change_record": "References-only data release, regenerated Part C index, private label resolution and prediction-hash comparison. Original service settings and timings retained.",
+  "revision": "1.2",
+  "change_record": "Review release from 1db075c. Correct zero F1 for misses, guard short windows, verify notebook replays and isolate two full-height controls. Original comparison scores and timings retained.",
   "verification": {
     "date": "2026-12-28",
     "environment": "evaluation/week5_verification.json",
@@ -104,6 +111,11 @@
       "week6_security_tests.csv": {
         "records": 8,
         "matched_output_hashes": 8
+      },
+      "week6_supplementary_controls.csv": {
+        "records": 2,
+        "eligible_empty_responses": 2,
+        "source": "Two halves of one approved board. Separate from E01-E10."
       }
     }
   }

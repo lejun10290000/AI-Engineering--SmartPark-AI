@@ -45,6 +45,11 @@ def nms(boxes,scores,threshold=.25):
 
 def ratio(a,b): return a/b if b else None
 
+def detection_f1(tp, fp, fn):
+    """An empty reference and empty prediction give undefined F1."""
+    return ratio(2*tp, 2*tp+fp+fn)
+
+
 def cpu_model():
     try:
         with open("/proc/cpuinfo", encoding="utf-8") as info:
@@ -109,6 +114,10 @@ def fit_svm(archive, manifest, linked):
     return hog, feature, X, y, training_hashes, svm_train_s
 
 def detect_svm(hog, crop):
+    # OpenCV builds can fail on crops smaller than the fixed descriptor.
+    # No pyramid level can contain a valid window in this case.
+    if crop.shape[0] < 96 or crop.shape[1] < 48:
+        return []
     gray=cv2.equalizeHist(cv2.cvtColor(crop,cv2.COLOR_BGR2GRAY))
     rects,weights=hog.detectMultiScale(gray,.15,(8,8),(0,0),1.03,1,False)
     boxes=[]; scores=[]
@@ -204,21 +213,35 @@ def main():
         for name,detector,train_s in (("hog_svm",lambda crop: detect_svm(hog,crop),svm_train_s),("hog_random_forest",detect_rf,rf_train_s)):
             total={"tp":0,"fp":0,"fn":0}; lats=[]
             for item in items:
-                full=images[item["input_reference"]]; x0,y0,x1,y1=item["crop_xyxy"]; crop=full[y0:y1,x0:x1].copy()
-                truth=crop_truth(item,records,full)
-                started=time.perf_counter(); pred=detector(crop); latency=(time.perf_counter()-started)*1000
-                tp,fp,fn=match_boxes(pred,truth); total["tp"]+=tp; total["fp"]+=fp; total["fn"]+=fn; lats.append(latency)
-                p=tp/(tp+fp) if tp+fp else None; r=tp/(tp+fn) if tp+fn else None
-                f=2*p*r/(p+r) if p is not None and r is not None and p+r else None
-                rows.append({"candidate":name,"item_id":item["id"],"status":"OK","tp":tp,"fp":fp,"fn":fn,
-                    "precision":round(p,4) if p is not None else "","recall":round(r,4) if r is not None else "",
-                    "f1":round(f,4) if f is not None else "","latency_ms":round(latency,3),"device":"CPU",
-                    "model_revision":name+"_v1", "prediction_sha256":prediction_sha256(name, item["id"], pred)})
-            p=total["tp"]/(total["tp"]+total["fp"]) if total["tp"]+total["fp"] else 0
-            r=total["tp"]/(total["tp"]+total["fn"]) if total["tp"]+total["fn"] else 0
-            f=2*p*r/(p+r) if p+r else 0
-            summaries[name]={"planned":10,"attempted":10,"completed":10,"scored":10,"errors":0,**total,
-                "precision":p,"recall":r,"f1":f,"median_latency_ms":statistics.median(lats),
+                try:
+                    full = images[item["input_reference"]]
+                    x0, y0, x1, y1 = item["crop_xyxy"]
+                    crop = full[y0:y1, x0:x1].copy()
+                    truth = crop_truth(item, records, full)
+                    started = time.perf_counter()
+                    pred = detector(crop)
+                    latency = (time.perf_counter() - started) * 1000
+                    tp, fp, fn = match_boxes(pred, truth)
+                    fingerprint = prediction_sha256(name, item["id"], pred)
+                except Exception as exc:
+                    # Keep the failure visible without publishing paths or raw data.
+                    rows.append(dict(candidate=name, item_id=item["id"], device="CPU",
+                                     model_revision=name+"_v1", status="ERROR:"+type(exc).__name__,
+                                     f1="", latency_ms="", prediction_sha256=""))
+                    continue
+                for key, value in zip(("tp", "fp", "fn"), (tp, fp, fn)):
+                    total[key] += value
+                lats.append(latency)
+                f = detection_f1(tp, fp, fn)
+                rows.append(dict(candidate=name, item_id=item["id"], status="OK", tp=tp, fp=fp, fn=fn,
+                                 f1=round(f, 4) if f is not None else "", latency_ms=round(latency, 3),
+                                 device="CPU", model_revision=name+"_v1", prediction_sha256=fingerprint))
+            tp, fp, fn = total["tp"], total["fp"], total["fn"]
+            p, r = ratio(tp, tp+fp), ratio(tp, tp+fn)
+            f = detection_f1(tp, fp, fn)
+            summaries[name]={"planned":len(items), "attempted":len(items), "completed":len(lats),
+                "scored":len(lats), "errors":len(items)-len(lats), **total,
+                "precision":p,"recall":r,"f1":f,"median_latency_ms":statistics.median(lats) if lats else None,
                 "training_seconds":train_s,"training_images":train_count,"training_positive_windows":positive_count,
                 "training_negative_windows":len(y)-positive_count,"training_feature_rows":len(y),
                 "device":"CPU","source_hashes_verified":image_hashes,
@@ -241,10 +264,10 @@ def main():
     for candidate, summary in summaries.items():
         breakdown={}
         for group, ids in scenario_groups.items():
-            subset=[row for row in rows if row["candidate"]==candidate and row["item_id"] in ids]
+            subset=[row for row in rows if row["candidate"]==candidate and row["item_id"] in ids and row["status"] == "OK"]
             tp=sum(int(row["tp"]) for row in subset); fp=sum(int(row["fp"]) for row in subset); fn=sum(int(row["fn"]) for row in subset)
             p=tp/(tp+fp) if tp+fp else None; rec=tp/(tp+fn) if tp+fn else None
-            f=2*p*rec/(p+rec) if p is not None and rec is not None and p+rec else None
+            f=detection_f1(tp, fp, fn)
             breakdown[group]={"items":len(subset),"tp":tp,"fp":fp,"fn":fn,
                               "precision":p,"recall":rec,"f1":f,
                               "median_latency_ms":statistics.median(float(row["latency_ms"]) for row in subset) if subset else None}
@@ -252,7 +275,7 @@ def main():
 
     summaries["rtdetr_r50vd"]={"status":"Not Tested","model_id":"PekingU/rtdetr_r50vd","planned":10,
         "attempted":0,"completed":0,"scored":0,"errors":0,
-        "blocker":"Package-index DNS failure prevented installation of Transformers and download of model weights.",
+        "blocker":"Separate opt-in run required. Access was blocked during the recorded runs.",
         "recovery_action":"Run scripts/week5_run_rtdetr.py in an approved runtime on the same inputs.",
         "model_card":"https://huggingface.co/PekingU/rtdetr_r50vd","licence":"Apache-2.0"}
     args.results_csv.parent.mkdir(parents=True,exist_ok=True)
@@ -265,6 +288,8 @@ def main():
     args.summary_json.parent.mkdir(parents=True,exist_ok=True)
     args.summary_json.write_text(json.dumps(summaries,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(summaries,indent=2))
+    if any(summary["errors"] for summary in summaries.values()):
+        raise SystemExit("Incomplete evaluation. Check error statuses in the results CSV.")
 
 if __name__=="__main__":
     main()

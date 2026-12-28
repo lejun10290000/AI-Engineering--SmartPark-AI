@@ -62,10 +62,21 @@ def verify():
             == {(m, i) for m in ("hog_svm", "hog_random_forest") for i in ids}, "Week 5 pairs")
     require(all(re.fullmatch("[a-f0-9]{64}", r["prediction_sha256"]) and r["status"] == "OK"
                 for r in scores), "Missing output reference")
+    undefined = {(r["candidate"], r["item_id"]) for r in scores if not r["f1"]}
+    require(undefined == {(m, i) for m in ("hog_svm", "hog_random_forest") for i in ("E09", "E10")},
+            "Unexpected undefined scores")
+    require(all(float(r["f1"]) == 0 for r in scores if r["candidate"] == "hog_random_forest"
+                and r["item_id"] in ("E03", "E05")), "Missed positives must score zero")
+    contracts = records("evaluation/week6_contract_tests.csv")
+    require(len(contracts) == 9 and all(r["passed"] == "True" for r in contracts), "Contracts")
+    extra = records("evaluation/week6_supplementary_controls.csv")
+    require(len(extra) == 2 and {r["item_id"] for r in extra} == {"N01", "N02"} and
+            all(r["window_eligible"] == r["valid_run"] == r["empty_output"] == "1" for r in extra),
+            "Supplementary checks")
     comparison = records("evaluation/week6_configuration_comparison.csv")
     final = records("evaluation/week6_integration_results.csv")
     security = records("evaluation/week6_security_tests.csv")
-    for group in (scores, comparison, final, security):
+    for group in (scores, comparison, final, security, extra):
         require(not set("tp fp fn proposals ground_truth notes boxes box_count".split()) &
                 group[0].keys(), "Per-case counts or raw fields in public CSV")
     require(len(comparison) == 30 and {(r["config"],r["item_id"]) for r in comparison}

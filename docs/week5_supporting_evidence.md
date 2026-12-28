@@ -29,3 +29,7 @@ NFR1 full-frame p95 over ≥100 frames; NFR2/RAI1 independent bay labels, macro-
 ## Verification replay, 28 December 2026
 
 The [replay record](../evaluation/week5_verification.json) identifies the verification libraries and fresh timings. All 20 per-crop TP, FP and FN triples matched the original run. The [public CSV](../evaluation/week5_evaluation_results.csv) keeps the original F1 and latency and adds separate SHA-256 fingerprints of the new predictions. The initial experiment did not retain raw boxes. Matching counts cannot establish that original and replayed coordinates were identical.
+
+## Scoring clarification and replay
+
+The [executed Week 5 notebook](../notebooks/week5_model_selection.ipynb) checks all 20 score and prediction references. Per-item F1 is 2TP / (2TP + FP + FN). The two RF misses E03 and E05 score 0.0. Empty predictions on empty references (E09 and E10 for both models) remain undefined. Pooled totals and original timings are unchanged. E09 is too short for the 48 × 96 SVM descriptor. Its adapter returns an empty result without invoking OpenCV scanning. Week 6 includes two supplementary full-height checks.

@@ -5,6 +5,29 @@
   "index_sha256": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
   "record_count": 285,
   "source_storage": "private smartpark_fyp_review_input.zip",
+  "processing": {
+    "input": "Original JPEG members of the approved ZIP. See image_path and sha256 per record.",
+    "transforms": [
+      "Check paths, identifiers and bytes",
+      "Decode RGB and record dimensions",
+      "Preserve order, image content, source aliases and timing",
+      "Omit labels and raw telemetry"
+    ],
+    "run_index": "data/pipeline_v1/images/image_manifest.csv",
+    "source_rows": {
+      "D01": 2,
+      "D02": 5,
+      "D03": 12,
+      "D04": 63,
+      "D05": 3,
+      "R01": 40,
+      "R02": 40,
+      "R03": 40,
+      "R04": 40,
+      "R05": 40
+    },
+    "limitations": "Detector capture dates unavailable. Replay telemetry is prototype output, not independent truth."
+  },
   "records": [
     {
       "record_id": "D03:static_00_00000.jpg",
