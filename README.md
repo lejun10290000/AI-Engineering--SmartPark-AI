@@ -154,7 +154,7 @@ The labels are model-assisted, visually reviewed pilot annotations, not independ
 - [Source lineage / SHA-256 evidence](evaluation/week5_source_lineage.json)
 - [Per-item scores and prediction fingerprints](evaluation/week5_evaluation_results.csv) · [Original totals](evaluation/week5_evaluation_summary.json) · [Verification replay of the same items](evaluation/week5_verification.json)
 - [HOG-SVM / Random Forest runner](scripts/week5_model_selection.py)
-- [RT-DETR inference notebook](notebooks/week5_rtdetr_t4.ipynb) · [Open on T4](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week5_rtdetr_t4.ipynb)
+- [RT-DETR verified results and GPU replay](notebooks/week5_rtdetr_t4.ipynb) · [Open on T4](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week5_rtdetr_t4.ipynb)
 - [RT-DETR T4 results](evaluation/week5_rtdetr_results.csv) and [summary](evaluation/week5_rtdetr_summary.json) — 10/10 scored, 0/51 matches, F1 0.000 and undefined precision at confidence 0.25. Median GPU latency was 67.76 ms. The CPU timings are hardware-specific.
 - [Colab/local notebook](notebooks/week5_model_selection.ipynb) and [reproduction guide](notebooks/week5_model_selection.md)
 - [RT-DETR evaluation and access log](docs/week5_access_attempt.md)

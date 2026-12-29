@@ -74,7 +74,7 @@
     "data/pipeline_v1/images/image_manifest.csv": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
     "data/pipeline_v1/images/pipeline_manifest.json": "695b869c8b2eae92f19914d9d3a4fa2700aa1f5aa84886fc8de796e62e9b776d",
     "evaluation/week5_verification.json": "18611fe419d1d066056cd97a29d50ed8eb3ab9ad748078f5242e5053b1c32c88",
-    "docs/public_evidence.md": "ed545d95cd1d7d18ea2c8655131ffca4dc1249d0c3ed14a9854cf8d8ed24a313",
+    "docs/public_evidence.md": "f437bb4087a8992d3d680fd1f36dfc3ef7445e01e87c7b93cadaa2153e2567c9",
     "docs/week6_integration_report.md": "c15485e4cc5968c6d78da2a1a9282984abb303ea339480bc2566a3f951dc82da",
     "docs/week4_warning_review.csv": "aeb54ae9e823857412f026912659bb48657d5b3a23578529bedbcd24e0a3d72d",
     "evaluation/week6_supplementary_controls.csv": "e45129f57260ffa244d22098cf2124c5fd3ae6295569a951a06ac154e51c8802",
@@ -91,8 +91,8 @@
     "evaluation/week5_evaluation_summary.json": "1d7ec4e8f8e3ee9a0b7bf8e6fb68aea22289e7901ebc58e363a74df6bdc1ff4a",
     "docs/week5_access_attempt.md": "0da42dd727e1e3a6a7984930164d4f1b12dd081f263e009883e983a905fb2baf",
     "notebooks/week4_quality.ipynb": "45e3d93200e7419b163525148b98902ecec5a45a64ac1ade61178d887d45919d",
-    "notebooks/week5_rtdetr_t4.ipynb": "c32b93d353734c9c5b3e3555e3c325153c80fb2f77dd60c396d4e063b93ae818",
-    "notebooks/week5_model_selection.md": "0064499463b157ef67558a88d7d3a56f5cea3fea1a262560cb4dd13534c03e3d"
+    "notebooks/week5_rtdetr_t4.ipynb": "181422967064d6f75a70746930792a59693806d04aeee4f569a9878eb4877157",
+    "notebooks/week5_model_selection.md": "ee3610f9356f6385e974351ff7ad485394ce53a12e91d7b9f1e621b9c56f47f6"
   },
   "revision": "1.4",
   "change_record": "Revalidated Week 4 with Pandera, isolated replay outputs, added T4 notebook and pinned notebook inputs. Detector and policies unchanged.",

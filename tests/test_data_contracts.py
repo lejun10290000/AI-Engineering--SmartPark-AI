@@ -47,7 +47,18 @@ class Evidence(unittest.TestCase):
     def test_t4_replay_matches_inference_code(self):
         nb = nbformat.read(ROOT / "notebooks/week5_rtdetr_t4.ipynb", as_version=4)
         nbformat.validate(nb)
-        code = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
+        cells = [c for c in nb.cells if c.cell_type == "code"]
+        review = [c for c in cells if "t4-inference" not in c.metadata.get("tags", [])]
+        self.assertEqual([c.execution_count for c in review], [1, 2, 3])
+        for c in review:
+            compile(c.source, "review", "exec")
+            self.assertTrue(c.outputs)
+            self.assertFalse(any(o.output_type == "error" for o in c.outputs))
+        self.assertIn("Verified original download", review[1].outputs[0].text)
+        self.assertIn("image/png", review[2].outputs[0].data)
+        replay = [c for c in cells if "t4-inference" in c.metadata.get("tags", [])]
+        self.assertTrue(all(not c.outputs for c in replay))
+        code = "\n".join(c.source for c in replay)
         compile(code, "replay", "exec")
         recorded = (ROOT / "scripts/colab_t4.py").read_text(encoding="utf8")
         self.assertEqual(code.strip(), recorded.split("\n", 1)[1].strip())

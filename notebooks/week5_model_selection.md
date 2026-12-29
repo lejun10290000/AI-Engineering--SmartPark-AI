@@ -22,7 +22,7 @@ The test labels are model-assisted and visually reviewed. Results are a small mo
 The [recorded T4 environment](../evaluation/week5_rtdetr_summary.json) used Python 3.13.18, PyTorch 2.14.1+cu130 and Transformers 5.24.1. The [Colab cell](../scripts/colab_t4.py) pins PekingU/rtdetr_r50vd to df939e661d8c52e80608d1ec566561aabd25a4e7.
 
 1. Set SMARTPARK_FYP_INPUT_ZIP locally. From the repository root run the first command below. It creates a new private archive with five verified JPEGs and the crop definitions. Keep it outside Git.
-2. Open the [dedicated notebook](week5_rtdetr_t4.ipynb) in an approved Colab T4 session and run its cells in order. Select only that smaller ZIP. Save the private download outside Git.
+2. Open the [dedicated notebook](week5_rtdetr_t4.ipynb) in an approved Colab T4 session and run section B in order. Section A contains the saved local verification of the original download and a latency chart. Select only that smaller ZIP. Save the private download outside Git.
 3. Run the second command locally with the downloaded file path. Compare the resulting CSV and summary with the recorded evidence. Times can vary.
 
 ~~~bash

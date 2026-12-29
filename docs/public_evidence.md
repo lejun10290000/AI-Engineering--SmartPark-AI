@@ -1,6 +1,6 @@
 # SmartPark public evidence
 
-The current release keeps the miniature images, box coordinates, bay histories and track positions in the approved local archive. Do not upload the archive or a joined dataset. Earlier commits may contain more detailed metadata. Use the current release for distribution.
+The current release keeps the miniature images, box coordinates, bay histories and track positions in the approved local archive. Do not upload the archive or a joined dataset. Earlier commits contain restricted reference information. Limit repository access to authorised reviewers. For assessment, share a checked export of the current files without the .git directory. Do not distribute a clone or a Git bundle. For Colab, open the downloaded T4 notebook directly and run section B with the approved subset only.
 
 | Stage | Public record | Verification |
 |---|---|---|
