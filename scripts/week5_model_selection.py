@@ -156,10 +156,15 @@ def main():
     ap.add_argument("--input-zip",type=Path,required=True)
     ap.add_argument("--eval-json",type=Path,default=Path("evaluation/week5_private_eval.json"))
     ap.add_argument("--lineage-json",type=Path,default=Path("evaluation/week5_source_lineage.json"))
-    ap.add_argument("--results-csv",type=Path,default=Path("evaluation/week5_evaluation_results.csv"))
-    ap.add_argument("--summary-json",type=Path,default=Path("evaluation/week5_evaluation_summary.json"))
+    ap.add_argument("--results-csv",type=Path,default=Path("runs/week5/week5_evaluation_results.csv"))
+    ap.add_argument("--summary-json",type=Path,default=Path("runs/week5/week5_evaluation_summary.json"))
     ap.add_argument("--rf-threshold",type=float,default=.65)
     args=ap.parse_args()
+    published = Path(__file__).resolve().parents[1] / "evaluation"
+    if any(dest.resolve().is_relative_to(published) for dest in (args.results_csv, args.summary_json)):
+        ap.error("Choose a run directory outside the published evaluation folder.")
+    if args.results_csv.resolve() == args.summary_json.resolve():
+        ap.error("CSV and summary must have distinct paths.")
 
     items=load_cases(args.eval_json)
     if len(items)!=10 or len({x["id"] for x in items})!=10:

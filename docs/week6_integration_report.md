@@ -116,7 +116,7 @@ All ten response hashes matched Part A. Eight of ten count triples matched Week 
 
 ## 8. Version record
 
-Chua Le Jun, 29 December 2026. Bundle v1 revision 1.3 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The original Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
+Chua Le Jun, 29 December 2026. Bundle v1 revision 1.4 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The original Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
 
 Run the demonstration from the repository root after local setup with `python -m scripts.week6_integration --smoke`. The [project README](../README.md) gives the full replay command. See [the implementation](../src/ai_service.py), [the version bundle](../config/integration_bundle_v1.json) and [the scored regression](../evaluation/week6_integration_results.csv).
 

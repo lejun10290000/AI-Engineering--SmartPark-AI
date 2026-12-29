@@ -5,6 +5,8 @@ from zipfile import ZipFile
 from scripts import week5_model_selection as w
 
 def score(path, output):
+    if output.resolve().is_relative_to(Path(__file__).resolve().parents[1] / "evaluation"):
+        raise ValueError("Use a run directory outside the published evaluation folder.")
     run = json.loads(Path(path).read_text(encoding="utf8"))
     rows = run.pop("rows")
     assert run["gpu"] == "Tesla T4" and run["revision"] == "df939e661d8c52e80608d1ec566561aabd25a4e7"

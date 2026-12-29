@@ -17,7 +17,7 @@ This repository contains the group evidence for Parts A and B, my individual Par
 | 5 | [Model selection](notebooks/week5_model_selection.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week5_model_selection.ipynb) | [Decision PDF](docs/week5_model_selection_decision_record.pdf) · [20 CPU scores](evaluation/week5_evaluation_results.csv) |
 | 6 | [AI integration](notebooks/week6_ai_integration.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week6_ai_integration.ipynb) | [Report PDF](docs/week6_integration_report.pdf) · [18 cases](evaluation/week6_integration_results.csv) |
 
-Weeks 3, 5 and 6 include saved local outputs. Weeks 5 and 6 ran on a local CPU using the [verification libraries](evaluation/week5_verification.json). Their charts and checks are visible without the private archive. RT-DETR inference ran separately in Google Colab on a Tesla T4. The Week 4 notebook now requires Pandera. Its seven rules were checked separately with pandas on the approved snapshot. 
+Weeks 3 through 6 include saved local outputs. Pandera 0.26.1 validated 285 records. The two CPU detectors and the service ran locally. RT-DETR inference ran separately in Colab on a Tesla T4 and scoring used the private labels locally.
 
 ## Verify without the private archive
 
@@ -38,7 +38,7 @@ Only use an approved environment for private replays. Keep the archive, any join
 | W1 | Project framing and system map | Part A observation evidence, Part B system map and individual Part C project scope | Reflection deferred |
 | W2 | Requirements, evaluation and V1 architecture | Requirements specification, evaluation criteria, architecture diagram, ADR and traceability | Complete |
 | W3 | FYP data inventory, preparation and V1 pipeline | Executed notebook, inventory, decisions, diagram and verified data hand-off | 285 records prepared |
-| W4 | FYP data quality and responsible data practices | Pandera notebook, cleaned exports, validation evidence and quality report | Offline GO, fresh Pandera rerun pending |
+| W4 | FYP data quality and responsible data practices | Pandera notebook, cleaned exports, validation evidence and quality report | GO for offline development and replay |
 | W5 | Model selection | Compared both HOG classifiers and RT-DETR | Provisional SVM |
 | W6 | AI integration | Controlled detection service, regression tests and integration report | V2 offline only |
 
@@ -126,7 +126,7 @@ The Computer Vision pathway prepares actual FYP miniature-parking data. It verif
 
 The FYP review passed all seven applicable validation rules. The public JSONL and pickle both reloaded with **285 matching references**. The public indexes omit individual box counts, car coordinates, bay states and tracks. Authorised code resolves labels in memory from the private archive. The decision is **GO for offline prototype development and replay**. Formal accuracy and safety evaluation requires independent labels and new held-out recordings.
 
-- [Quality notebook with required Pandera validation](notebooks/week4_quality.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week4_quality.ipynb)
+- [Executed Pandera quality notebook](notebooks/week4_quality.ipynb) · [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week4_quality.ipynb)
 - [Data quality and governance report](docs/week4_data_quality_report.md)
 - [Validation rules](docs/week4_validation_summary.csv), [validation failures](docs/week4_validation_failures.csv), [duplicate review](docs/week4_duplicate_review.csv) and [coverage chart](docs/week4_coverage_by_source.png)
 - [Cleaned JSONL](data/prepared_chunks_clean.jsonl), [cleaned pickle](data/chunks_clean.pkl) and [review summary](docs/week4_fyp_review_summary.json)
@@ -154,6 +154,7 @@ The labels are model-assisted, visually reviewed pilot annotations, not independ
 - [Source lineage / SHA-256 evidence](evaluation/week5_source_lineage.json)
 - [Per-item scores and prediction fingerprints](evaluation/week5_evaluation_results.csv) · [Original totals](evaluation/week5_evaluation_summary.json) · [Verification replay of the same items](evaluation/week5_verification.json)
 - [HOG-SVM / Random Forest runner](scripts/week5_model_selection.py)
+- [RT-DETR inference notebook](notebooks/week5_rtdetr_t4.ipynb) · [Open on T4](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/labs-1-6-review/notebooks/week5_rtdetr_t4.ipynb)
 - [RT-DETR T4 results](evaluation/week5_rtdetr_results.csv) and [summary](evaluation/week5_rtdetr_summary.json) — 10/10 scored, 0/51 matches, F1 0.000 and undefined precision at confidence 0.25. Median GPU latency was 67.76 ms. The CPU timings are hardware-specific.
 - [Colab/local notebook](notebooks/week5_model_selection.ipynb) and [reproduction guide](notebooks/week5_model_selection.md)
 - [RT-DETR evaluation and access log](docs/week5_access_attempt.md)
@@ -191,6 +192,6 @@ Run `python -m scripts.verify_public_evidence` from the repository root to check
 
 ## Next checks
 
-1. Rerun the updated Week 4 notebook with Pandera and compare the seven-rule summary.
+1. Collect independent occupancy and tracking labels for held-out sessions.
 2. Investigate confidence and class filtering on independent development scenes before reconsidering RT-DETR.
 3. Review the E08 false alarm and obtain independent occupancy and tracking labels for the [Week 2 acceptance tests](docs/week2_evaluation_criteria.md). Preserve unknown states and keep guidance disabled.

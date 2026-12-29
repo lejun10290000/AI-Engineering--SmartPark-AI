@@ -16,7 +16,7 @@ Ratings use a 1–5 scale, where 5 means the dimension is fully evidenced for th
 
 ## 2. Validation and Data-Defect Findings
 
-The original run used Pandera for seven checks. The 28 December verification replay used the same seven predicates with pandas because Pandera was unavailable locally. Both runs produced the same validation totals. The revised notebook requires Pandera and checks both Week 3 indexes before validation. The revised predicates and exports were rechecked locally with pandas. A fresh Pandera run of this version is pending. The denominators are the number of records to which each rule applies.
+The revised notebook ran end to end locally with Pandera 0.26.1, pandas 2.2.2 and Python 3.12.4. Both Week 3 indexes matched the pinned input. All seven rules passed on their applicable records. The separate warning register records valid exceptions for review.
 
 | Rule | Condition | Why this rule? / Failure detected | Failures | Decision |
 |---|---|---|---:|---|
@@ -99,10 +99,4 @@ The weakest evidence is for safe vacancy decisions under obstruction. Unknown st
 
 ## Validation provenance
 
-The archived Pandera run and the revised notebook use the same validation cell and private manifest. The archived cell produced the following output.
-
-~~~text
-0 rule flags and 0 quarantined records.
-~~~
-
-The validation cell's SHA-256 is `0dc4e60e96499bf94385df532961cd8a5e6c189ff213933543c1639e7b7283ac` after joining the notebook source lines. This comparison covers the seven rules only. It does not certify a new Pandera execution of the revised setup, input checks or export cells.
+The [executed notebook](../notebooks/week4_quality.ipynb) includes the rule table, coverage plot and warning review. The run reproduced all 285 records in each export. The JSONL and pickle contents matched after reloading, with zero quarantines and zero exact duplicates. This confirms fitness for offline development and replay. Independent occupancy labels, tracking evaluation and the privacy audit remain outstanding.
