@@ -1,6 +1,12 @@
 # SmartPark public evidence
 
-The current release keeps the miniature images, box coordinates, bay histories and track positions in the approved local archive. Do not upload the archive or a joined dataset. Earlier commits contain restricted reference information. Limit repository access to authorised reviewers. For assessment, share a checked export of the current files without the .git directory. Do not distribute a clone or a Git bundle. For Colab, open the downloaded T4 notebook directly and run section B with the approved subset only.
+The current release keeps the miniature images, box coordinates, bay histories and track positions in the approved local archive. Do not upload the archive or a joined dataset. For assessment, use the current files or a checked source ZIP without Git history. The public fork retains its history. A current export cannot revoke access to earlier versions.
+
+## Before committing
+
+Run `python -m scripts.check_staged_exports` after staging and before committing. This checks the Git index, including forced additions. It rejects common private input formats and unreviewed evidence files. CI repeats the check after push. To check automatically in a local clone, put that command in your existing pre-commit hook and propagate its exit status.
+
+For intentional changes, inspect each changed export, including notebook output and attachments. Remove private data first. Only then update the corresponding SHA-256 in `config/reviewed_exports.json` and stage both files. Use LF for text and exact bytes for binaries. The check cannot detect every disclosure in code or prose and does not remove previous commits.
 
 | Stage | Public record | Verification |
 |---|---|---|
