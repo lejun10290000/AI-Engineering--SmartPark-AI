@@ -20,3 +20,4 @@ runs/
 .pytest_cache/
 *.safetensors
 *.pth
+smartpark_t4_private*.json

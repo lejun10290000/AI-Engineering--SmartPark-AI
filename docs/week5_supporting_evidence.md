@@ -33,3 +33,7 @@ The [replay record](../evaluation/week5_verification.json) identifies the verifi
 ## Scoring clarification and replay
 
 The [executed Week 5 notebook](../notebooks/week5_model_selection.ipynb) checks all 20 score and prediction references. Per-item F1 is 2TP / (2TP + FP + FN). The two RF misses E03 and E05 score 0.0. Empty predictions on empty references (E09 and E10 for both models) remain undefined. Pooled totals and original timings are unchanged. E09 is too short for the 48 × 96 SVM descriptor. Its adapter returns an empty result without invoking OpenCV scanning. Week 6 includes two supplementary full-height checks.
+
+## Third candidate on 29 December 2026
+
+[RT-DETR](week5_access_attempt.md) completed the same ten cases on a Colab Tesla T4. Zero retained proposals meant zero recall, undefined precision and F1 of zero. HOG-SVM remains the provisional recall leader. The CPU results above are unchanged.

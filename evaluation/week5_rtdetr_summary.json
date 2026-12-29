@@ -1,0 +1,48 @@
+{
+  "gpu": "Tesla T4",
+  "revision": "df939e661d8c52e80608d1ec566561aabd25a4e7",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "date": "2026-12-29 00:01:49.314706+00:00",
+  "model_id": "PekingU/rtdetr_r50vd",
+  "planned": 10,
+  "attempted": 10,
+  "completed": 10,
+  "scored": 10,
+  "errors": 0,
+  "confidence_threshold": 0.25,
+  "iou_threshold": 0.5,
+  "tp": 0,
+  "fp": 0,
+  "fn": 51,
+  "precision": null,
+  "recall": 0.0,
+  "f1": 0.0,
+  "median_latency_ms": 67.7553694999915,
+  "groups_tp_fp_fn": {
+    "ordinary": [
+      0,
+      0,
+      36
+    ],
+    "dense": [
+      0,
+      0,
+      15
+    ],
+    "negative": [
+      0,
+      0,
+      0
+    ]
+  },
+  "status": "Tested",
+  "runtime": "Google Colab",
+  "label_filter": "car",
+  "warmup": "One synthetic 520 x 1015 RGB input",
+  "timing": "One synchronised pipeline call per crop. Excludes warm-up, JPEG decode, cropping and car filtering.",
+  "metric": "Pooled one-to-one detection at IoU >= 0.50. Precision undefined without proposals.",
+  "model_card": "https://huggingface.co/PekingU/rtdetr_r50vd",
+  "licence": "Apache-2.0"
+}

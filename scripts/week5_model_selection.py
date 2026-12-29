@@ -273,11 +273,7 @@ def main():
                               "median_latency_ms":statistics.median(float(row["latency_ms"]) for row in subset) if subset else None}
         summary["scenario_breakdown"]=breakdown
 
-    summaries["rtdetr_r50vd"]={"status":"Not Tested","model_id":"PekingU/rtdetr_r50vd","planned":10,
-        "attempted":0,"completed":0,"scored":0,"errors":0,
-        "blocker":"Separate opt-in run required. Access was blocked during the recorded runs.",
-        "recovery_action":"Run scripts/week5_run_rtdetr.py in an approved runtime on the same inputs.",
-        "model_card":"https://huggingface.co/PekingU/rtdetr_r50vd","licence":"Apache-2.0"}
+    # The T4 measurement has a separate device, timestamp and evidence file.
     args.results_csv.parent.mkdir(parents=True,exist_ok=True)
     # Keep per-item counts private. Totals are computed above before export.
     public_fields = ("candidate", "item_id", "status", "f1", "latency_ms", "device",

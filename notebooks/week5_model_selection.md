@@ -17,20 +17,20 @@ The runner verifies the private manifest fingerprint and SHA-256 hashes for 17 D
 
 The test labels are model-assisted and visually reviewed. Results are a small model-selection screen, not independent accuracy evidence.
 
-## Optional pretrained candidate
+## Reproduce the 29 December RT-DETR screen
 
-RT-DETR model card: https://huggingface.co/PekingU/rtdetr_r50vd (Apache-2.0). In an internet-enabled approved runtime, install and run:
+The [recorded T4 environment](../evaluation/week5_rtdetr_summary.json) used Python 3.13.18, PyTorch 2.14.1+cu130 and Transformers 5.24.1. The [Colab cell](../scripts/colab_t4.py) pins PekingU/rtdetr_r50vd to df939e661d8c52e80608d1ec566561aabd25a4e7.
 
-```bash
-python -m pip install transformers accelerate torch torchvision timm pillow
-python scripts/week5_run_rtdetr.py \
-  --input-zip /path/to/smartpark_fyp_review_input.zip \
-  --eval-json evaluation/week5_private_eval.json \
-  --lineage-json evaluation/week5_source_lineage.json \
-  --results-csv runs/week5/rtdetr.csv --summary-json runs/week5/rtdetr.json
-```
+1. Set SMARTPARK_FYP_INPUT_ZIP locally. From the repository root run the first command below. It creates a new private archive with five verified JPEGs and the crop definitions. Keep it outside Git.
+2. In an approved Colab T4 session run the linked cell. Select only that smaller ZIP. Save the private download outside Git.
+3. Run the second command locally with the downloaded file path. Compare the resulting CSV and summary with the recorded evidence. Times can vary.
 
-It remains Not Tested in the recorded run due to DNS failure reaching pypi.org. See `docs/week5_access_attempt.md`.
+~~~bash
+python -m scripts.prepare_t4_input ../smartpark_t4_inputs.zip
+python -m scripts.score_t4 ../smartpark_t4_private.json runs/week5
+~~~
+
+The full-archive local adapter in scripts/week5_run_rtdetr.py is a separate option. No GPU is required to inspect the recorded scores.
 
 ## Interpretation
 

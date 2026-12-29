@@ -1,6 +1,6 @@
 # SmartPark AI integration report
 
-Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 6  |  28 December 2026
+Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 6  |  29 December 2026
 
 > The selected detector found 26 of 51 labelled cars and missed 25. It can propose locations for offline review. Parking guidance remains disabled.
 
@@ -12,7 +12,7 @@ SmartPark aims to help visitors find bays and operators monitor a miniature car 
 |---|---|
 | Weeks 1 and 2 | The project scope, architecture and evaluation criteria separate detection from tracking, availability and guidance. RAI1 and RAI2 require withholding unsafe recommendations. |
 | Weeks 3 and 4 | All 285 JPEG fingerprints and dimensions matched the index. The 85 detector images and 200 replay frames produced 285 distinct pixel hashes. Seven recorded rules passed. The gate permits offline development and replay only. |
-| Week 5 | Both models reproduced all ten sets of TP, FP and FN counts on Windows. SVM had higher recall than Random Forest (0.490 versus 0.412). Its selection remains provisional. |
+| Week 5 | HOG-SVM matched 25/51 cars, Random Forest 21/51 and [RT-DETR on T4](../evaluation/week5_rtdetr_summary.json) 0/51 at 0.25. Retain HOG-SVM for the three CPU variants. |
 | Pre-lab | The approved D02 empty board passed a separate smoke test. Each configuration also passed a service check on this image before comparison. D02 is outside E01 to E10. |
 
 ### Model and data boundary
@@ -116,11 +116,13 @@ All ten response hashes matched Part A. Eight of ten count triples matched Week 
 
 ## 8. Version record
 
-Chua Le Jun, 28 December 2026. Bundle v1 revision 1.2 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The original Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
+Chua Le Jun, 29 December 2026. Bundle v1 revision 1.3 binds service-v1 to V2, input-v1, output-v1, boxes-v1 and security-v1. It adds checked requests and controlled responses around the Week 5 detector. The original Windows run used Python 3.12.14, OpenCV 4.13.0, NumPy 2.3.5 and scikit-learn 1.8.0 on a 12-logical-processor AMD CPU.
 
 Run the demonstration from the repository root after local setup with `python -m scripts.week6_integration --smoke`. The [project README](../README.md) gives the full replay command. See [the implementation](../src/ai_service.py), [the version bundle](../config/integration_bundle_v1.json) and [the scored regression](../evaluation/week6_integration_results.csv).
 
 The [executed notebook](../notebooks/week6_ai_integration.ipynb) matched 30 comparison and 18 regression hashes. [N01 and N02](../evaluation/week6_supplementary_controls.csv) cover disjoint 520 × 1015 regions of one empty board. Neither produced proposals. They are separate from the ten original cases.
+
+The T4 result reinforces the need to preserve unknown states. No proposals cannot establish vacancy. The GPU evaluation was separate from the CPU regression.
 
 ## 9. Next steps
 

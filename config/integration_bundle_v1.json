@@ -1,8 +1,8 @@
 {
   "id": "smartpark-integration-v1",
   "owner": "Chua Le Jun",
-  "date": "2026-12-28",
-  "base_commit": "722081e22d2459cbbc6385c6925ac05b02e52977",
+  "date": "2026-12-29",
+  "base_commit": "468fd70a6b4b5ba52422efd1b9800d9d88ac8c12",
   "reason": "Add a validated local detector and test smoothing and safe failure paths.",
   "scope": "Offline proposals only. Week 4 GO within scope. Week 5 provisional. System HOLD.",
   "model": "HOG-SVM v1, local CPU via scripts/week5_model_selection.py, fitted once per process from approved D03/D04 records. No stored checkpoint.",
@@ -46,7 +46,7 @@
   },
   "hash_format": "SHA-256 of UTF-8 files with CRLF normalised to LF",
   "sha256": {
-    "scripts/week5_model_selection.py": "3d0be8aba1184b5590ca477417b8c3f90397131e0d6f413191bcf6da2e4b14f1",
+    "scripts/week5_model_selection.py": "e5ffff5037f62d25d5f0f46038b88f6e7bfc9777440bbfecadd584d75c2f7543",
     "scripts/week6_integration.py": "d632c4e734be3e09c6d21fbfcaec60579ac62f7515b7b8862b2b37610c3a2b90",
     "src/ai_service.py": "0cc4212ba8a8bedbe1e8c8d4691d07f53298cf7b862f2c50240f00e1d9ff46f0",
     "requirements-week6.txt": "e473579791f610bd8693f8996614938aeddfef954b52ae2efefaf2738a89cc83",
@@ -54,7 +54,7 @@
     "docs/week2_evaluation_criteria.md": "6455c667cca8d9cebade0ace073888aae1d390fcaeb5433ec967ac6026664fda",
     "docs/week2_architecture_decisions.md": "82ec5b30a4f596a73c378c231bd80851fb5d10a38790f281999bf68a2171bff2",
     "docs/week4_data_quality_report.md": "7ddfcc7244b75d4b08bcb746ac794179f557843207426013c636f99a2119bf2c",
-    "docs/week5_model_selection_decision_record.md": "b9f36baad711b10518d1ef2534e9b470aa169e7eaa624fbc0acef3ffa12988e8",
+    "docs/week5_model_selection_decision_record.md": "5e92a39e24e8f046501134b5821293d5401c61c53013b8a5b2197e73c6898e3d",
     "data/week3_manifest.json": "7fbf7ee2a42eb34218a2a6d829060bb40a656d8c5dd97fbceaf529119603ff05",
     "data/processed/image_manifest.csv": "239cd279b19ae91aabce11b00084d746880a481eae4219fe727c6a035a10ac7c",
     "data/prepared_chunks_clean.jsonl": "f91fbca2d9cc96daa625442faed764b3678a84334b0ed80659e419af6cdf8d1d",
@@ -75,16 +75,24 @@
     "data/pipeline_v1/images/pipeline_manifest.json": "695b869c8b2eae92f19914d9d3a4fa2700aa1f5aa84886fc8de796e62e9b776d",
     "evaluation/week5_verification.json": "18611fe419d1d066056cd97a29d50ed8eb3ab9ad748078f5242e5053b1c32c88",
     "docs/public_evidence.md": "ed545d95cd1d7d18ea2c8655131ffca4dc1249d0c3ed14a9854cf8d8ed24a313",
-    "docs/week6_integration_report.md": "9baf23b036f124d35fffd6fc27844786d0abdbf3b8c7e7791824f28793743a49",
+    "docs/week6_integration_report.md": "a161760f32b46e8e576ad37c06126ee3ff8c88ab0c2479d6ac0b53dce15e23c0",
     "docs/week4_warning_review.csv": "aeb54ae9e823857412f026912659bb48657d5b3a23578529bedbcd24e0a3d72d",
     "evaluation/week6_supplementary_controls.csv": "e45129f57260ffa244d22098cf2124c5fd3ae6295569a951a06ac154e51c8802",
-    "notebooks/week5_model_selection.ipynb": "01b1ac3b40412fda629197040b0c7b4409a450c06e9d8363b0d67e450fc94bf6",
-    "notebooks/week6_ai_integration.ipynb": "b12df7bce892c0369735de53462ce288d696abd2ba61ff1c0e64e932a2d77776",
-    "scripts/verify_public_evidence.py": "38b04afa4f9b20e60f922b6db79fe65ceef33eafd39db4d2f83af50415344e47",
-    "requirements-dev.txt": "004ede4f1ac61431f72fd49dd6977aab3ed9b79f1e8ffd57eea3794d2e4b09fa"
+    "notebooks/week5_model_selection.ipynb": "d370db78c92f0e09239046a1dbdd427e6802e479d72b63c638b9875dac24d6ce",
+    "notebooks/week6_ai_integration.ipynb": "8e5a275150eed36c44c7b05cb3e576c60a5e9281227d3e3f13eafaf85325f63b",
+    "scripts/verify_public_evidence.py": "4a820e69e2e9bb1a2a0db20787c5354e72f34d9ee685f5667dba2f35d92b12d5",
+    "requirements-dev.txt": "004ede4f1ac61431f72fd49dd6977aab3ed9b79f1e8ffd57eea3794d2e4b09fa",
+    "scripts/score_t4.py": "46695a73ad3c3b2c623a0c9b0f97f8bdb3499387f08d29a7ffc958cfa0e97de2",
+    "scripts/prepare_t4_input.py": "34c245ebceebaa9c26eb13a3ec3ede820a6056e1f388961f26c8f3b64ba850f7",
+    "scripts/colab_t4.py": "31ed0f730a8e945c39bf054e335745e9ccf502d027c0a3c25ddcc7079f64414c",
+    "scripts/week5_run_rtdetr.py": "c7566ef709625771ad42b76e1f574fea03e22d8c0ef00d8cc9edeb2a1b780871",
+    "evaluation/week5_rtdetr_summary.json": "00e8132ef266fb65955bba8f17fcf7d59fc0ca6fd669191c0ad97104ab734b03",
+    "evaluation/week5_rtdetr_results.csv": "8748bff5ca76cc05dbc707b884246f59b829cefe5aa4436c85bdb7ccdea27661",
+    "evaluation/week5_evaluation_summary.json": "1d7ec4e8f8e3ee9a0b7bf8e6fb68aea22289e7901ebc58e363a74df6bdc1ff4a",
+    "docs/week5_access_attempt.md": "0da42dd727e1e3a6a7984930164d4f1b12dd081f263e009883e983a905fb2baf"
   },
-  "revision": "1.2",
-  "change_record": "Review release from 1db075c. Correct zero F1 for misses, guard short windows, verify notebook replays and isolate two full-height controls. Original comparison scores and timings retained.",
+  "revision": "1.3",
+  "change_record": "Added the separate Week 5 Tesla T4 screen. RT-DETR retained no car boxes at 0.25. HOG-SVM V2 and the original CPU service evidence remain unchanged.",
   "verification": {
     "date": "2026-12-28",
     "environment": "evaluation/week5_verification.json",
@@ -117,6 +125,15 @@
         "eligible_empty_responses": 2,
         "source": "Two halves of one approved board. Separate from E01-E10."
       }
+    }
+  },
+  "selection_review": {
+    "date": "2026-12-29",
+    "third_candidate": "evaluation/week5_rtdetr_summary.json",
+    "decision": "Keep V2. No GPU service deployment.",
+    "cpu_replay_matches": {
+      "comparison": 30,
+      "regression": 18
     }
   }
 }

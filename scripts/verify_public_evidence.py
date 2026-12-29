@@ -90,10 +90,26 @@ def verify():
             "Week 6 regression")
     for group in (security, [r for r in final if r["item_id"].startswith("S")]):
         require(len(group) == 8 and all(r["pass_test"] == "1" for r in group), "Guardrails")
+    gpu = load("evaluation/week5_rtdetr_summary.json")
+    screen = records("evaluation/week5_rtdetr_results.csv")
+    require(gpu == load("evaluation/week5_evaluation_summary.json")["rtdetr_r50vd"],
+            "Inconsistent T4 summaries")
+    require(gpu["gpu"] == "Tesla T4" and gpu["scored"] == 10 and gpu["errors"] == 0
+            and (gpu["tp"], gpu["fp"], gpu["fn"]) == (0, 0, 51)
+            and gpu["precision"] is None and gpu["recall"] == gpu["f1"] == 0, "T4 totals")
+    require(len(screen) == 10 and {r["item_id"] for r in screen} == ids, "T4 coverage")
+    require(set(screen[0]) == set("candidate item_id status f1 latency_ms device model_revision prediction_sha256".split()), "T4 fields")
+    for r in screen:
+        key = r["item_id"]
+        reference = json.dumps(["rtdetr_r50vd", key, []], separators=(",", ":")).encode()
+        require(r["prediction_sha256"] == hashlib.sha256(reference).hexdigest()
+                and r["model_revision"] == gpu["revision"] and r["status"] == "OK"
+                and r["device"] == gpu["gpu"] and float(r["latency_ms"]) > 0
+                and r["f1"] == ("" if key in ("E09", "E10") else "0.0"), "T4 row " + key)
     bundle = load("config/integration_bundle_v1.json")
     for path, expected in bundle["sha256"].items():
         require((ROOT / path).resolve().is_relative_to(ROOT) and sha(path) == expected, path)
-    print("PASS: 285 references, 20 model outputs, 30 comparisons, 18 regression cases and bundle hashes")
+    print("PASS: 285 references, 20 CPU and 10 T4 outputs, 30 comparisons, 18 regression cases and bundle hashes")
 
 
 if __name__ == "__main__":

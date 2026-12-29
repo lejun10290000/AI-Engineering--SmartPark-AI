@@ -21,8 +21,8 @@ def match(pred,truth):
 ap=argparse.ArgumentParser();ap.add_argument('--input-zip',type=Path,required=True)
 ap.add_argument('--eval-json',type=Path,default=Path('evaluation/week5_private_eval.json'))
 ap.add_argument('--lineage-json',type=Path,default=Path('evaluation/week5_source_lineage.json'))
-ap.add_argument('--results-csv',type=Path,default=Path('evaluation/week5_rtdetr_results.csv'))
-ap.add_argument('--summary-json',type=Path,default=Path('evaluation/week5_rtdetr_summary.json'))
+ap.add_argument('--results-csv',type=Path,default=Path('runs/week5/week5_rtdetr_results.csv'))
+ap.add_argument('--summary-json',type=Path,default=Path('runs/week5/week5_rtdetr_summary.json'))
 ap.add_argument('--device',default='cpu');ap.add_argument('--threshold',type=float,default=.25);args=ap.parse_args()
 spec=args.eval_json.read_bytes().replace(b"\r\n",b"\n")
 if hashlib.sha256(spec).hexdigest()!="1435fd80f2ce23ec3b4b847fafc99d2cdb8653afb1b5d5f692b9781ff305f5a5":raise ValueError("Unexpected evaluation set.")
@@ -30,8 +30,10 @@ items=json.loads(spec);lineage=json.loads(args.lineage_json.read_text(encoding="
 links={x['record_id']:x for x in lineage['entries']}
 dev=int(args.device.split(':',1)[1]) if args.device.startswith('cuda:') and ':' in args.device else (0 if args.device=='cuda' else -1)
 if dev>=0 and not torch.cuda.is_available():raise RuntimeError('CUDA requested but not available.')
-detector=pipeline('object-detection',model='PekingU/rtdetr_r50vd',device=dev)
-revision=str(getattr(detector.model.config,'_commit_hash','N.V.'))
+detector=pipeline('object-detection',model='PekingU/rtdetr_r50vd',revision='df939e661d8c52e80608d1ec566561aabd25a4e7',device=dev,trust_remote_code=False)
+revision='df939e661d8c52e80608d1ec566561aabd25a4e7'
+_ = detector(Image.new('RGB',(520,1015)), threshold=args.threshold)
+if dev>=0: torch.cuda.synchronize()
 rows=[];total=[0,0,0];times=[]
 with ZipFile(args.input_zip) as z:
  mb=z.read('manifest.json');mh=hashlib.sha256(mb).hexdigest()
@@ -49,6 +51,7 @@ with ZipFile(args.input_zip) as z:
    ix1,iy1=max(bx1,x0),max(by1,y0);ix2,iy2=min(bx2,x1),min(by2,y1)
    area=max(0,bx2-bx1)*max(0,by2-by1);inter=max(0,ix2-ix1)*max(0,iy2-iy1)
    if area and inter/area>=.7:truth.append([ix1-x0,iy1-y0,ix2-x0,iy2-y0])
+  if dev>=0:torch.cuda.synchronize()
   started=time.perf_counter();outputs=detector(crop,threshold=args.threshold)
   if dev>=0:torch.cuda.synchronize()
   latency=(time.perf_counter()-started)*1000;pred=[]
@@ -59,7 +62,10 @@ with ZipFile(args.input_zip) as z:
   rows.append({'candidate':'rtdetr_r50vd','item_id':item['id'],'status':'OK','f1':2*tp/(2*tp+fp+fn) if tp+fp+fn else '',
     'latency_ms':round(latency,3),'device':args.device,'model_revision':revision,
     'prediction_sha256':hashlib.sha256(json.dumps(['rtdetr_r50vd',item['id'],sorted(pred)],separators=(',',':'),allow_nan=False).encode()).hexdigest()})
-p=total[0]/(total[0]+total[1]) if total[0]+total[1] else 0;r=total[0]/(total[0]+total[2]) if total[0]+total[2] else 0;f=2*p*r/(p+r) if p+r else 0
+tp,fp,fn=total
+p=tp/(tp+fp) if tp+fp else None
+r=tp/(tp+fn) if tp+fn else None
+f=2*tp/(2*tp+fp+fn) if tp+fp+fn else None
 args.results_csv.parent.mkdir(parents=True,exist_ok=True)
 with args.results_csv.open('w',newline='',encoding='utf-8') as stream:
  w=csv.DictWriter(stream,fieldnames=list(rows[0].keys()));w.writeheader();w.writerows(rows)

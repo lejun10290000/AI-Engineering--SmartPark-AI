@@ -1,6 +1,6 @@
 # SmartPark AI model selection
 
-Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 5  |  Version 1.5  |  28 December 2026
+Chua Le Jun  |  A24AI0103  |  AI Engineering, Topic 5  |  Version 1.6  |  29 December 2026
 
 > Use HOG with a linear SVM for offline development. It found four more cars than Random Forest and took about one eighth of the time per crop. The full parking system remains on hold.
 
@@ -18,7 +18,7 @@ The [Week 2 architecture](../docs/week2_architecture_decisions.md) separates the
 
 ## 2. Build, buy, adopt or adapt
 
-Build two lightweight detectors with shared histogram of oriented gradients (HOG) features. Avoid a hosted API because the miniature footage stays local under RAI3. Keep a pretrained RT-DETR model as an adoption option. Defer fine-tuning until independently labelled sessions show which errors persist. Retrieval and prompting are outside this image detection task.
+Build two lightweight detectors with shared histogram of oriented gradients (HOG) features. Use local CPU inference for the prototype. Screen the pretrained model on five approved images in Colab with labels retained locally. Defer fine-tuning until independently labelled sessions show which errors persist. Retrieval and prompting are outside this image detection task.
 
 ---
 
@@ -30,9 +30,9 @@ The original experiment ran on 20 December 2026. All candidates target car bound
 |---|---|---|
 | A. HOG-SVM v1 (R, L) | SmartPark uses OpenCV HOG and scikit-learn LinearSVC on the local CPU. A sliding window produces proposals. | 10 of 10 scored |
 | B. HOG-RF v1 (R, L) | SmartPark uses the same training features and scikit-learn RandomForestClassifier with multi-scale windows. | 10 of 10 scored |
-| C. RT-DETR (M) | PekingU/rtdetr_r50vd by Yian Zhao and Sangbum Choi. The proposed local adapter retains car detections. The weight revision remains unverified. | Not tested |
+| C. RT-DETR (M) | PekingU/rtdetr_r50vd, revision df939e6. Car filter at 0.25 on a Colab Tesla T4. | 10 of 10 scored |
 
-Access failed on 20 and 28 December. No weights were fetched. The [access record](../docs/week5_access_attempt.md) documents the failure and recovery plan. Run the [optional adapter](../scripts/week5_run_rtdetr.py) in an approved environment and record the revision before comparing it.
+On 29 December, [Colab inference](../scripts/colab_t4.py) succeeded after two local access failures. [Local scoring](../scripts/score_t4.py) used the same ten crops, matching rules and private labels.
 
 ## 4. Seven engineering criteria
 
@@ -40,13 +40,13 @@ R = [runner](../scripts/week5_model_selection.py), T = [test summary](../evaluat
 
 | Criterion | A and B | C |
 |---|---|---|
-| Data handling (R, M) | Local CPU. Private images remain in approved storage. | Local execution proposed. |
+| Data handling (R, M) | Local CPU. Private images remain in approved storage. | Five images in Colab. Labels stayed local. |
 | Origin and licence (L, M) | OpenCV, Apache-2.0. Scikit-learn, BSD 3-Clause. Retain notices. | Apache-2.0 on the model card. |
-| Quality and speed (T, M) | A had higher recall. B had higher F1 and precision. | No comparable local result. |
-| Functionality (R, M) | Both return car boxes only. | Requires a car-class filter. |
+| Quality and speed (T, M) | A had higher recall. B had higher F1 and precision. | F1 0.000 on T4. |
+| Functionality (R, M) | Both return car boxes only. | No retained car boxes. |
 | Deployment (R, M) | A uses OpenCV scanning. B scores three window sizes. | Needs PyTorch and model files. |
 | Cost (T, M) | No hosted fee. Total cost remains unverified. | Runtime cost unknown. |
-| Engineering effort (R, M) | Shared training code. B adds a probability cutoff and window loop. | Verify checkpoint and class mapping. |
+| Engineering effort (R, M) | Shared training code. B adds a probability cutoff and window loop. | Pin weights and audit class mapping. |
 
 ---
 
@@ -54,8 +54,8 @@ R = [runner](../scripts/week5_model_selection.py), T = [test summary](../evaluat
 
 | Filter | Evidence and decision |
 |---|---|
-| H1. Local data and RAI3 | A and B passed for approved local processing. C has a documented local route only. |
-| H2. FR2 input and output | A and B returned usable boxes. C supports detection in principle. Track identity remains untested for all three. |
+| H1. Local data and RAI3 | A and B passed for approved local processing. C ran in Colab for evaluation only. Local deployment remains unverified. |
+| H2. FR2 input and output | A and B returned usable boxes. C returned no car proposals at 0.25. Track identity remains untested for all three. |
 | H3. Permitted access | The documented library and model licences permit the proposed routes subject to their terms. Check notices before redistribution. |
 | H4. NFR2 and RAI1 | Pending independent occupancy labels. The target is macro-F1 of at least 0.90 with zero false vacancies in at least 100 occupied observations. |
 | H5. NFR1 | Pending full-system timing. The 95th percentile must be at most two seconds over at least 100 frames on target hardware. |
@@ -68,7 +68,7 @@ The [ten cases](../evaluation/week5_private_eval.json) cover six ordinary crops,
 
 The scorer reads class 0 boxes from the private manifest, converts normalised centre coordinates to pixels and clips each box to the crop. At least 70% of its original area must remain. One-to-one matches require intersection over union of 0.50 or higher. Each match counts as TP, each unmatched prediction as FP and each missed reference as FN. F1 pools these counts across the ten crops.
 
-Both models used 201 positive and 1,801 negative training windows. HOG uses a 48 by 96 window, 16 by 16 blocks, 8 by 8 stride and cells, nine bins and greyscale histogram equalisation. Both use balanced class weights and seed 3563. No threshold sweep was performed on the evaluation items.
+Both HOG models used 201 positive and 1,801 negative training windows. HOG uses a 48 by 96 window, 16 by 16 blocks, 8 by 8 stride and cells, nine bins and greyscale histogram equalisation. Both use balanced class weights and seed 3563. No threshold sweep was performed on the evaluation items.
 
 ---
 
@@ -76,26 +76,26 @@ Both models used 201 positive and 1,801 negative training windows. HOG uses a 48
 
 The SVM used C = 0.005, dual auto and 10,000 maximum iterations. Its scan used stride 8, scale 1.03, hit threshold 0.15 and grouping 1. The forest used 60 trees, depth 12, minimum leaf size 2 and feature fraction 0.08. It scored 40 by 88, 48 by 96 and 56 by 112 windows at stride 16 with a 0.65 threshold. Both suppressed overlaps at IoU 0.25.
 
-| Original measurement | A. HOG-SVM | B. HOG-RF |
-|---|---|---|
-| Planned / attempted / completed / scored | 10 / 10 / 10 / 10 | 10 / 10 / 10 / 10 |
-| Execution errors | 0 | 0 |
-| Matches / false alarms / misses | 25 / 26 / 26 | 21 / 0 / 30 |
-| Precision / recall / F1 | 0.490 / 0.490 / 0.490 | 1.000 / 0.412 / 0.583 |
-| Median detector time per crop | 86.95 ms | 671.93 ms |
-| Training time | 0.383 s | 1.198 s |
+| Measurement | A. HOG-SVM | B. HOG-RF | C. RT-DETR |
+|---|---|---|---|
+| Planned / attempted / completed / scored | 10 / 10 / 10 / 10 | 10 / 10 / 10 / 10 | 10 / 10 / 10 / 10 |
+| Execution errors | 0 | 0 | 0 |
+| Matches / false alarms / misses | 25 / 26 / 26 | 21 / 0 / 30 | 0 / 0 / 51 |
+| Precision / recall / F1 | 0.490 / 0.490 / 0.490 | 1.000 / 0.412 / 0.583 | N/A / 0 / 0 |
+| Median detector time per crop | 86.95 ms | 671.93 ms | 67.76 ms (T4) |
+| Training time | 0.383 s | 1.198 s | Pretrained |
 
 ### Which scenes caused problems?
 
-| Group | A. TP / FP / FN | B. TP / FP / FN |
-|---|---|---|
-| Ordinary, E01 to E06 | 18 / 18 / 18 | 17 / 0 / 19 |
-| Dense, E07 and E08 | 7 / 8 / 8 | 4 / 0 / 11 |
-| Road controls, E09 and E10 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Group | A. TP / FP / FN | B. TP / FP / FN | C. TP / FP / FN |
+|---|---|---|---|
+| Ordinary, E01 to E06 | 18 / 18 / 18 | 17 / 0 / 19 | 0 / 0 / 36 |
+| Dense, E07 and E08 | 7 / 8 / 8 | 4 / 0 / 11 | 0 / 0 / 15 |
+| Road controls, E09 and E10 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
 
-B missed 11 of 15 labelled cars in the dense scenes. A found three more but added eight false alarms there. Neither detector returned a box on the controls. F1 is undefined when both sets are empty. E09 is only 90 pixels tall, shorter than A's 96-pixel window, so it offers limited evidence about false alarms.
+B missed 11 of 15 labelled cars in the dense scenes. A found three more but added eight false alarms there. No detector returned a box on the controls. F1 is undefined when both sets are empty. E09 is only 90 pixels tall, shorter than A's 96-pixel window, so it offers limited evidence about false alarms.
 
-The original run used Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0 and NumPy 2.3.5 on a shared AMD EPYC 9V74 CPU with five logical processors. Timing excludes training, ZIP access, decoding and export. No hosted fee was incurred. Electricity, labour, compute invoice and depreciation were not measured.
+The original CPU run used Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0 and NumPy 2.3.5 on a shared AMD EPYC 9V74 CPU with five logical processors. Timing excludes training, ZIP access, decoding and export. No hosted fee was incurred. Electricity, labour, compute invoice and depreciation were not measured.
 
 ---
 
@@ -103,7 +103,9 @@ The original run used Python 3.13.5, OpenCV 4.13.0, scikit-learn 1.8.0 and NumPy
 
 > The SVM is a provisional proposal generator. Its 26 misses rule out treating an empty result as permission to recommend a bay.
 
-A detected 25 of 51 cars versus 21 for B and ran about 7.7 times faster by median latency. B remains a useful precision comparator. Preserve unknown states until the system has independent evidence of occupancy and track identity. Neither detector has passed full-system acceptance.
+A detected 25 of 51 cars versus 21 for B and ran about 7.7 times faster by median latency. B remains a useful precision comparator. Preserve unknown states until the system has independent evidence of occupancy and track identity. No detector has passed full-system acceptance.
+
+C missed all 51 cars. Precision is undefined because no car boxes survived filtering. Its warm GPU latency cannot establish a speed advantage on the target CPU. See the [T4 results](../evaluation/week5_rtdetr_summary.json).
 
 ## 8. Adaptation decision
 
@@ -111,11 +113,11 @@ Collect new sessions with different lighting, camera positions and occlusions. S
 
 ## 9. When to revisit the decision
 
-Reopen the comparison if RT-DETR becomes available, permissions change, or the application misses H4 or H5. Require at least 90% correct track association across 20 annotated clips, zero guidance from unconfirmed tracks, 19 successful sequences out of 20 and no privacy violations in a 100-file review. Investigate failures before replacing a model.
+Reopen the comparison if new development data become available, permissions change, or the application misses H4 or H5. Require at least 90% correct track association across 20 annotated clips, zero guidance from unconfirmed tracks, 19 successful sequences out of 20 and no privacy violations in a 100-file review. Investigate failures before replacing a model.
 
 ## 10. Version and evidence register
 
-Chua Le Jun, 28 December 2026. Version 1.5 retains original totals and timings. RF misses on E03 and E05 now score zero. Only empty pairs have undefined F1. All 20 candidate and crop pairs reproduced the original TP, FP and FN counts. The SHA-256 column identifies the replay predictions. Original prediction coordinates were not retained, so the fingerprints cannot establish exact coordinate equality with the first run.
+Chua Le Jun, 29 December 2026. Version 1.6 adds the T4 screen and preserves CPU timings. RF misses on E03 and E05 now score zero. Only empty pairs have undefined F1. All 20 HOG candidate and crop pairs reproduced the original TP, FP and FN counts. The SHA-256 column identifies the replay predictions. Original prediction coordinates were not retained, so the fingerprints cannot establish exact coordinate equality with the first run.
 
 The [per-item CSV](../evaluation/week5_evaluation_results.csv) matches the [executed notebook](../notebooks/week5_model_selection.ipynb) on scores and fingerprints. The [original totals](../evaluation/week5_evaluation_summary.json), [replay environment and timing](../evaluation/week5_verification.json), [runner](../scripts/week5_model_selection.py) and [reproduction guide](../notebooks/week5_model_selection.md) document the two runs. The public exports omit label coordinates, raw predictions and per-item reference counts.
 

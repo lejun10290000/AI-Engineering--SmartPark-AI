@@ -1,8 +1,21 @@
-# Week 5 — RT-DETR access attempt evidence
+# Week 5 RT-DETR evaluation
+
+**Completed on 29 December 2026.** The [T4 run](../evaluation/week5_rtdetr_summary.json) scored 10/10 cases with no execution errors. The [case results](../evaluation/week5_rtdetr_results.csv) retain timing and fingerprints only alongside scores and run metadata.
+
+## Interpretation
+
+After a synthetic warm-up, the pinned model processed each crop once with confidence 0.25. No car boxes remained after filtering. The detector missed 36 ordinary and 15 dense-scene references. Recall and pooled F1 are zero. Precision is undefined. The two empty controls alone cannot demonstrate selectivity. The download retains only the filtered boxes, so it cannot distinguish low scores from other predicted classes. Inspect those possibilities on separate development data before changing the threshold.
+
+Median pipeline latency was 67.76 ms on a Tesla T4 with CUDA synchronisation. Timing excludes model loading, cropping, decoding and class filtering. GPU and CPU timings describe different hardware. No cost or target-device speed conclusion follows.
+
+See the [reproduction guide](../notebooks/week5_model_selection.md) for the pinned checkpoint and scoring procedure.
+
+## Historical access log
+
 
 **Date:** 20 December 2026  
 **Candidate:** `PekingU/rtdetr_r50vd`  
-**Status:** **Not Tested**
+**Initial status** — blocked locally
 
 ## Attempt
 
@@ -12,16 +25,6 @@ python -m pip index versions transformers -vvv --retries 0 --timeout 5
 
 ## Observed blocker
 
-The request to `https://pypi.org/simple/transformers/` failed with `Temporary failure in name resolution`. Transformers was not installed and no RT-DETR checkpoint was downloaded. No RT-DETR score or latency is reported.
+The request to `https://pypi.org/simple/transformers/` failed with `Temporary failure in name resolution`. Transformers was not installed and no RT-DETR checkpoint was downloaded. That attempt produced no measurements.
 
-## Recovery
-
-Run `scripts/week5_run_rtdetr.py` in an internet-enabled local environment or approved Colab runtime on the same ten-item specification and source-lineage file. Record checkpoint revision, device, threshold, per-item outputs, failures, quality and latency before changing the candidate status.
-
-## Documentary evidence
-
-The [official PekingU/rtdetr_r50vd model card](https://huggingface.co/PekingU/rtdetr_r50vd) documents RT-DETR object detection and Apache-2.0. Documentary eligibility is not a completed execution.
-
-## Follow-up on 28 December 2026
-
-The local environment blocked package access and the model configuration request to https://huggingface.co/PekingU/rtdetr_r50vd/resolve/main/config.json with Windows socket error 10013. The required runtime and checkpoint were unavailable. Zero cases were attempted. No private image was transferred. The [Week 5 notebook](../notebooks/week5_model_selection.ipynb) includes an opt-in run for an approved environment.
+On 28 December, local package and checkpoint access failed with socket error 10013. The next day Colab successfully loaded the model.
