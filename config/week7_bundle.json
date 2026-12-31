@@ -1,0 +1,26 @@
+{
+  "version": "review-v2.0",
+  "base_commit": "d749770d82397385438d09f6e2e237f12fa8d96f",
+  "entry": "src.ai_service_v2.enhanced_service",
+  "policy": "config/week7_review.json",
+  "status": "Provisional offline review only",
+  "sha256": {
+    "config/week7_review.json": "b1b8b96f368ffc1cec0f4e69b008996101b32dba2994243c6f545fb7e83aa7f1",
+    "docs/week7_v2_report.md": "ea4d1ae362b65406da14359c31c9a95fd2ba95889ecfa2b06cfb8ca3925d99b4",
+    "docs/week7_v2_report.pdf": "81fe259906ffaed011234956cf53076c110863073e35d73d40c3e898ec247a19",
+    "evaluation/week7_contract_tests.csv": "9728c822d7aaa81185cfe75ed1bc5c0a6eccbf034a15a41b9d61ce019e6f1ce8",
+    "evaluation/week7_controls.csv": "c382470ca0dc577125a7ccea49ae858cc4d7d1ad5fa41f50b6c38accec1125ae",
+    "evaluation/week7_enhancement_checks.csv": "d30977d14128c0f0d1635a51ab88e62f3a2b0c2b697a1b201a39b3d3756bac02",
+    "evaluation/week7_summary.json": "d59fd1feb84717b07de36acbc18b54970544363a4b6de478dc5eb8c6bc5550fa",
+    "evaluation/week7_v2_results.csv": "cbd14949ca944a3b114e1793fb2800232f4c894d413d8dbedd80e1f9de80a1cf",
+    "notebooks/week7_ai_enhancement.ipynb": "47415e5ca3a713ffa797f8790e964355ea5489272b8164f9280edbd04eae8eed",
+    "scripts/week7_evaluation.py": "84af0838b2b3a766ba58a7da89758f002df4918956e21fd74ee45fdec88b9552",
+    "src/ai_service_v2.py": "b1366ab41f83d1bd157c4995549c5b6fdf66b6b7d81fe1bf0a666bbfd662daa7",
+    "tests/test_week7.py": "9814f26f01d0d74d1a9e66b322aa67ca7a55941240a59547b8eada667450a1be",
+    "src/ai_service.py": "0cc4212ba8a8bedbe1e8c8d4691d07f53298cf7b862f2c50240f00e1d9ff46f0",
+    "scripts/week6_integration.py": "d632c4e734be3e09c6d21fbfcaec60579ac62f7515b7b8862b2b37610c3a2b90",
+    "config/integration_bundle_v1.json": "d9cadc8b336125bf2bc2479807df140fdfd92f2930e2212a1bb30ace8ce9a09a",
+    "evaluation/week6_integration_results.csv": "0948071f90805cfddbf3d68183a25a0cc338fc61b9bc3992fcd15c17e1ac153b",
+    "evaluation/week5_private_eval.json": "1435fd80f2ce23ec3b4b847fafc99d2cdb8653afb1b5d5f692b9781ff305f5a5"
+  }
+}

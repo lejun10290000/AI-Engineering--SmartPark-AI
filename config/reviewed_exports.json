@@ -46,5 +46,14 @@
   "notebooks/week4_quality.ipynb": "45e3d93200e7419b163525148b98902ecec5a45a64ac1ade61178d887d45919d",
   "notebooks/week5_model_selection.ipynb": "dd6b1621e8d833191acd3cc68e182cc666842e0fc85074a565932f25ecfe6699",
   "notebooks/week5_rtdetr_t4.ipynb": "181422967064d6f75a70746930792a59693806d04aeee4f569a9878eb4877157",
-  "notebooks/week6_ai_integration.ipynb": "9403448e54ead3bba1ee141bae11926bf28b631b7974b1490dd3ecf4a5217039"
+  "notebooks/week6_ai_integration.ipynb": "9403448e54ead3bba1ee141bae11926bf28b631b7974b1490dd3ecf4a5217039",
+  "config/week7_review.json": "b1b8b96f368ffc1cec0f4e69b008996101b32dba2994243c6f545fb7e83aa7f1",
+  "docs/week7_v2_report.pdf": "81fe259906ffaed011234956cf53076c110863073e35d73d40c3e898ec247a19",
+  "evaluation/week7_contract_tests.csv": "9728c822d7aaa81185cfe75ed1bc5c0a6eccbf034a15a41b9d61ce019e6f1ce8",
+  "evaluation/week7_controls.csv": "c382470ca0dc577125a7ccea49ae858cc4d7d1ad5fa41f50b6c38accec1125ae",
+  "evaluation/week7_enhancement_checks.csv": "d30977d14128c0f0d1635a51ab88e62f3a2b0c2b697a1b201a39b3d3756bac02",
+  "evaluation/week7_summary.json": "d59fd1feb84717b07de36acbc18b54970544363a4b6de478dc5eb8c6bc5550fa",
+  "evaluation/week7_v2_results.csv": "cbd14949ca944a3b114e1793fb2800232f4c894d413d8dbedd80e1f9de80a1cf",
+  "notebooks/week7_ai_enhancement.ipynb": "47415e5ca3a713ffa797f8790e964355ea5489272b8164f9280edbd04eae8eed",
+  "config/week7_bundle.json": "dd00b52b8c6242fda829357c8f01e00d34091c1b6083c6d5d0197093fe59ff13"
 }

@@ -1,0 +1,15 @@
+{
+  "version": "review-v2.0",
+  "base": "service-v1",
+  "variant": "V2",
+  "coordinates": "frame_xyxy_px_half_open",
+  "routes": {
+    "STOP": "Reject request",
+    "RECHECK_INPUT": "Review input or service failure",
+    "RECAPTURE": "Supply a crop at least 96 pixels high",
+    "CHECK_WHOLE_CROP": "Inspect entire crop manually",
+    "INSPECT_REGIONS": "Review highlighted proposals and check remaining area for misses"
+  },
+  "occupancy": "UNKNOWN",
+  "guidance_allowed": false
+}

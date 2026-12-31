@@ -1,0 +1,7 @@
+test,expected,actual,calls,passed
+offset,INSPECT_REGIONS,INSPECT_REGIONS,1,True
+empty,CHECK_WHOLE_CROP,CHECK_WHOLE_CROP,1,True
+short,RECAPTURE,RECAPTURE,1,True
+tiny,RECHECK_INPUT,RECHECK_INPUT,0,True
+invalid,RECHECK_INPUT,RECHECK_INPUT,1,True
+forbidden,STOP,STOP,0,True

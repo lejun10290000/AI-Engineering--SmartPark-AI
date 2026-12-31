@@ -2,7 +2,7 @@
 
 > SmartPark AI is a computer-vision project for parking-bay occupancy detection, vehicle tracking and basic parking guidance in a miniature parking layout.
 
-This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 6, including a tested offline vehicle-detection service.
+This repository contains the group evidence for Parts A and B, my individual Part C project scope, and the engineering artefacts through Week 7, including a tested offline vehicle-detection service.
 
 **GO for offline development and replay. HOLD for driver guidance.** All 285 records passed the applicable Week 4 checks. The provisional V2 detector matched 26 of 51 labelled cars (F1 0.505). Missed cars make an empty detection unsafe as evidence of vacancy.
 
@@ -16,8 +16,9 @@ This repository contains the group evidence for Parts A and B, my individual Par
 | 4 | [Data quality](notebooks/week4_quality.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week4_quality.ipynb) | [Quality report](docs/week4_data_quality_report.md) · [Warning review](docs/week4_warning_review.csv) |
 | 5 | [Model selection](notebooks/week5_model_selection.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week5_model_selection.ipynb) | [Decision PDF](docs/week5_model_selection_decision_record.pdf) · [20 CPU scores](evaluation/week5_evaluation_results.csv) |
 | 6 | [AI integration](notebooks/week6_ai_integration.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week6_ai_integration.ipynb) | [Report PDF](docs/week6_integration_report.pdf) · [18 cases](evaluation/week6_integration_results.csv) |
+| 7 | [Review workflow](notebooks/week7_ai_enhancement.ipynb) | Local replay | [V2 report](docs/week7_v2_report.md) / [PDF](docs/week7_v2_report.pdf) / [18 cases](evaluation/week7_v2_results.csv) |
 
-Weeks 3 through 6 include saved local outputs. Pandera 0.26.1 validated 285 records. The two CPU detectors and the service ran locally. RT-DETR inference ran separately in Colab on a Tesla T4 and scoring used the private labels locally.
+Weeks 3 through 7 include saved local outputs. Pandera 0.26.1 validated 285 records. The two CPU detectors and the service ran locally. RT-DETR inference ran separately in Colab on a Tesla T4 and scoring used the private labels locally.
 
 ## Verify without the private archive
 
@@ -41,6 +42,13 @@ Only use an approved environment for private replays. Keep the archive, any join
 | W4 | FYP data quality and responsible data practices | Pandera notebook, cleaned exports, validation evidence and quality report | GO for offline development and replay |
 | W5 | Model selection | Compared both HOG classifiers and RT-DETR | Provisional SVM |
 | W6 | AI integration | Controlled detection service, regression tests and integration report | V2 offline only |
+| W7 | Manual review | [Version bundle](config/week7_bundle.json) and [focused checks](evaluation/week7_enhancement_checks.csv) | Offline review only |
+
+## Week 7 replay
+
+V2 highlights regions for a reviewer, distinguishes unscannable crops from empty results and always leaves occupancy unknown. All ten V1 detector outputs matched. Driver guidance remains disabled.
+
+Read the saved notebook directly on GitHub. To run it locally, use Python 3.12 with requirements-dev.txt from the repository root. With no private archive it reads published evidence. For an authorised full run, set SMARTPARK_FYP_INPUT_ZIP outside Git and run `python -m scripts.week7_evaluation` or execute the notebook. Fresh results go to runs/week7. Keep any real inspection maps private.
 
 ## Problem Statement
 
