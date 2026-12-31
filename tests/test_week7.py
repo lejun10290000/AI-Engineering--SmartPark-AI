@@ -8,7 +8,12 @@ from src.ai_service_v2 import enhanced_service, inspection_map, review
 class Week7(unittest.TestCase):
     def test_release(self):
         for name, expected in load("config/week7_bundle.json")["sha256"].items():
-            self.assertEqual(sha(name), expected, name)
+            if name.endswith((".pdf", ".png")):
+                import hashlib
+                actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+            else:
+                actual = sha(name)
+            self.assertEqual(actual, expected, name)
         old = records("evaluation/week6_integration_results.csv")
         new = records("evaluation/week7_v2_results.csv")
         self.assertEqual(len(new), 18)
@@ -29,6 +34,25 @@ class Week7(unittest.TestCase):
                 compile(cell.source, "week7", "exec")
                 self.assertTrue(cell.execution_count and cell.outputs)
                 self.assertFalse(any(o.output_type == "error" for o in cell.outputs))
+
+    def test_public_snapshot(self):
+        import ast
+        import json
+        from collections import Counter
+        nb = nbformat.read(ROOT / "notebooks/week7_ai_enhancement.ipynb", as_version=4)
+        cell = next(c for c in nb.cells if c.cell_type == "code")
+        snapshot = next(ast.literal_eval(n.value) for n in ast.parse(cell.source).body
+                        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "snapshot")
+        expected = {"evaluation/week7_" + name for name in (
+            "v2_results.csv", "summary.json", "map_checks.json", "controls.csv",
+            "contract_tests.csv", "enhancement_checks.csv")} | {"config/week7_review.json"}
+        self.assertEqual(set(snapshot), expected)
+        for path, data in snapshot.items():
+            self.assertEqual((ROOT / path).read_text(encoding="utf8"), data)
+        counts = json.loads(snapshot["evaluation/week7_map_checks.json"])
+        tasks = records("evaluation/week7_v2_results.csv")[:10]
+        self.assertEqual(counts["routes"], Counter(r["route"] for r in tasks))
+        self.assertEqual((counts["rendered"], counts["suppressed"]), (8, 2))
 
     def test_refused(self):
         with patch("src.ai_service_v2.integrated_service", return_value={"action":"REFUSE"}):

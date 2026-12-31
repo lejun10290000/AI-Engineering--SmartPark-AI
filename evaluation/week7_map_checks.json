@@ -1,0 +1,9 @@
+{
+  "routes": {
+    "INSPECT_REGIONS": 8,
+    "RECAPTURE": 1,
+    "CHECK_WHOLE_CROP": 1
+  },
+  "rendered": 8,
+  "suppressed": 2
+}
