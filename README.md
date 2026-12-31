@@ -16,7 +16,7 @@ This repository contains the group evidence for Parts A and B, my individual Par
 | 4 | [Data quality](notebooks/week4_quality.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week4_quality.ipynb) | [Quality report](docs/week4_data_quality_report.md) · [Warning review](docs/week4_warning_review.csv) |
 | 5 | [Model selection](notebooks/week5_model_selection.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week5_model_selection.ipynb) | [Decision PDF](docs/week5_model_selection_decision_record.pdf) · [20 CPU scores](evaluation/week5_evaluation_results.csv) |
 | 6 | [AI integration](notebooks/week6_ai_integration.ipynb) | [Open](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/602e96a5986f58c278588339512adf6f5a38aafb/notebooks/week6_ai_integration.ipynb) | [Report PDF](docs/week6_integration_report.pdf) · [18 cases](evaluation/week6_integration_results.csv) |
-| 7 | [Review workflow](notebooks/week7_ai_enhancement.ipynb) | [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/lab7-smartpark-enhancement/notebooks/week7_ai_enhancement.ipynb) | [V2 report](docs/week7_v2_report.md) / [PDF](docs/week7_v2_report.pdf) / [18 cases](evaluation/week7_v2_results.csv) |
+| 7 | [Review workflow](notebooks/week7_ai_enhancement.ipynb) | [Open in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/0d4d04e0bf6b8b58a3fae1cbd864f5d6cef08c07/notebooks/week7_ai_enhancement.ipynb) | [V2 report](docs/week7_v2_report.md) / [PDF](docs/week7_v2_report.pdf) / [18 cases](evaluation/week7_v2_results.csv) |
 
 Weeks 3 through 7 include saved local outputs. Pandera 0.26.1 validated 285 records. The two CPU detectors and the service ran locally. RT-DETR inference ran separately in Colab on a Tesla T4 and scoring used the private labels locally.
 
@@ -46,9 +46,13 @@ Only use an approved environment for private replays. Keep the archive, any join
 
 ## Week 7 replay
 
+SmartPark follows the non-LLM option (Path B, Topic 7 slide 23). The [five-page report](docs/week7_v2_report.pdf) maps the five review actions to all 18 evaluation cases on page 4. Page 5 explains how to reproduce the checks. The detector matched 26 of 51 cars, so all routes keep occupancy unknown and guidance disabled.
+
+From the project root with the development dependencies installed, run `python -m unittest discover -s tests -p test_week7.py -v` to check the public evidence and review logic. These tests do not require the private archive.
+
 V2 highlights regions for a reviewer, distinguishes unscannable crops from empty results and always leaves occupancy unknown. All ten V1 detector outputs matched. Driver guidance remains disabled.
 
-[Open Week 7 in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/lab7-smartpark-enhancement/notebooks/week7_ai_enhancement.ipynb) and choose **Runtime > Run all**. Select a case in section 3 and rerun that cell. Try E09 and E10 to compare two different empty results. Colab uses the public evidence embedded in the notebook and needs no private files or GPU. See the [architecture](docs/week7_architecture.png), [measured comparison](docs/week7_performance.png) and [map verification](evaluation/week7_map_checks.json).
+[Open Week 7 in Colab](https://colab.research.google.com/github/lejun10290000/AI-Engineering--SmartPark-AI/blob/0d4d04e0bf6b8b58a3fae1cbd864f5d6cef08c07/notebooks/week7_ai_enhancement.ipynb) and choose **Runtime > Run all**. Select a case in section 3 and rerun that cell. Try E09 and E10 to compare two different empty results. Colab uses the public evidence embedded in the notebook and needs no private files or GPU. See the [architecture](docs/week7_architecture.png), [measured comparison](docs/week7_performance.png) and [map verification](evaluation/week7_map_checks.json).
 
 **Local replay.** To run it locally, use Python 3.12 with requirements-dev.txt from the repository root. With no private archive it reads published evidence. For an authorised full run, set SMARTPARK_FYP_INPUT_ZIP outside Git and run `python -m scripts.week7_evaluation` or execute the notebook. The notebook also runs the private map verification, available separately with python -m scripts.week7_review_demo. Fresh evaluation results go to runs/week7. Keep any real inspection maps private.
 
